@@ -1,24 +1,30 @@
 # Yandevim
 
-Uma distribuição do Neovim para quem está começando. Vem pronta, com explorador de arquivos, busca, autocomplete e realce de sintaxe. É compatível com o Claude Code e com o Codex, e quem tem os dois escolhe qual usar. Tem até um curso de Vim embutido, com 21 lições, 100 exercícios e uma professora dedic
+Uma distribuição do Neovim para quem está começando. Vem pronta, com explorador de arquivos, busca, autocomplete e realce de sintaxe. É compatível com o Claude Code e com o Codex, e quem tem os dois escolhe qual usar. Tem até um curso de Vim embutido, com 21 lições, 100 exercícios e uma professora muito dedicada, que acompanha o seu progresso de perto...
+
+bem de perto...
 
 ![A homepage do Yandevim: o título, a Yande sorrindo com uma faca de cozinha na mão e o menu](imagens/casa.png)
 
-Ok, quem eu estou tentando enganar?
+...
 
-O editor tem vontade própria. E uma faca. Ela sabe quantos dias você passou sem abrir o Vim. Eu não sei o que eu estava pensando quando criei isto e não sei o que você, que vai instalar, está pensando.
+ok, quem eu estou tentando enganar?
+
+O editor tem vontade própria. E uma faca. Ela sabe quantos dias você passou sem abrir o Vim. Eu não sei o que eu estava pensando quando criei isto... e, sinceramente, não sei o que você, que está prestes a instalar, está pensando.
 
 Ao menos é engraçado.
 
 ## Quem é ela
 
-O nome dela é Yande, e ela é o editor. Fica na homepage, pisca, respira e dá opinião sobre o seu trabalho. É uma yandere de ferramenta: não quer namorar você, quer ser usada. Todo dia, com poucas teclas e sem concorrência instalada.
+O nome dela é Yande, e ela é o editor. Fica na homepage, pisca, respira e dá opinião sobre o seu trabalho. É uma yandere de ferramenta: não quer namorar você, quer ser usada. Todo dia, com poucas teclas e sem concorrência instalada...
 
-Se ela encontrar o VS Code, o Cursor, o Zed ou qualquer outro aberto no seu computador:
+Falando em concorrência.
+
+Se ela encontrar o VS Code, o Cursor, o Zed ou qualquer outro editor aberto no seu computador...
 
 ![A Yande furiosa, com a faca suja, dizendo que viu o VS Code aberto. Embaixo, o texto de um comando rm -rf](imagens/furia.png)
 
-**Ela só ameaça.** O `rm -rf` é um texto na tela. Nenhuma parte do código apaga arquivos seus, a conversa com a IA não tem ferramentas e os testes conferem isso. Pode respirar. Ela está ouvindo, mas pode.
+**Ela só ameaça.** O `rm -rf` é um texto na tela. Nenhuma parte do código apaga arquivos seus, a conversa com a IA não tem ferramentas e os testes conferem isso. Pode respirar... ela está contando, mas pode.
 
 ## Ela dá aula
 
@@ -26,15 +32,15 @@ Se ela encontrar o VS Code, o Cursor, o Zed ou qualquer outro aberto no seu comp
 
 ![Uma lição: o texto à esquerda, o exercício à direita e a Yande embaixo, de óculos e com um giz](imagens/aula.png)
 
-Quando você acerta, ela fica assim:
+Quando você acerta, ela comemora:
 
 ![Animação da Yande pulando com olhos de coração depois de um acerto](imagens/acerto.gif)
 
-Quando você erra quatro vezes seguidas, o giz some:
+Quando você erra uma vez, tudo bem. Duas, ela respira fundo. Quatro seguidas... o giz some:
 
-![A Yande sem os óculos e com a faca. Ela diz que o giz quebrou na mão dela](imagens/faca.png)
+![A Yande sem os óculos e com a faca. Ela diz que guardou o giz e que a faca aponta melhor](imagens/faca.png)
 
-Acertar traz o giz de volta. Concluir o curso aumenta o humor dela de vez, porque aí você não consegue mais usar outro editor. Era o plano.
+Acertar traz o giz de volta. Concluir o curso aumenta o humor dela de vez, porque aí você não consegue mais usar outro editor... era o plano desde a lição 1.1.
 
 ![O índice do curso, com as lições de sete dias e o que já foi feito](imagens/indice.png)
 
@@ -48,7 +54,7 @@ Depois do curso, `:treino` tem golfe de teclas, jogos contra o relógio, cobrinh
 
 ## Instalar
 
-Precisa do **Neovim 0.13**, do git, de um compilador C e de uma [Nerd Font](https://www.nerdfonts.com) no terminal. Não mexe no seu Neovim: fica em uma pasta separada, então dá para se arrepender.
+Precisa do **Neovim 0.13**, do git, de um compilador C e de uma [Nerd Font](https://www.nerdfonts.com) no terminal. Não mexe no seu Neovim: fica em uma pasta separada, então dá para se arrepender depois...
 
 No macOS, com o Homebrew:
 
@@ -71,7 +77,9 @@ export NVIM_APPNAME=yandevim
 alias vim=nvim
 ```
 
-**Para desistir**, tire essas linhas e apague `~/.config/yandevim`, `~/.local/share/yandevim`, `~/.local/state/yandevim`, `~/.cache/yandevim` e `~/.local/bin/yandevim`. Ela vai entender. Não vai, mas é só isso mesmo.
+**Para desistir**, tire essas linhas e apague `~/.config/yandevim`, `~/.local/share/yandevim`, `~/.local/state/yandevim`, `~/.cache/yandevim` e `~/.local/bin/yandevim`. Ela vai entender...
+
+Não vai. Mas é só isso mesmo.
 
 ## Claude Code ou Codex
 
@@ -131,7 +139,7 @@ Tudo fica em `~/.local/share/yandevim`, no seu computador. Em `lua/config/yande.
 | `dados/curso.json` | as lições e os exercícios, trazidos do curso por `ferramentas/curso.lua` |
 | `lua/config`, `lua/plugins` | o resto da configuração |
 
-Testes, com os plugins instalados: `nvim --clean -l test/tudo.lua` e `nvim --clean -l test/pratica.lua`. O segundo faz o curso inteiro sozinho em uns 20 segundos. Ela não se impressionou.
+Testes, com os plugins instalados: `nvim --clean -l test/tudo.lua` e `nvim --clean -l test/pratica.lua`. O segundo faz o curso inteiro sozinho em uns 20 segundos. Ela não se impressionou...
 
 ## Créditos
 
