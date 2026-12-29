@@ -6,13 +6,13 @@ Uma distribuição do Neovim para quem está começando. Vem pronta, com explora
 
 Ok, quem eu estou tentando enganar?
 
-Tem uma yandere dentro do editor. Ela tem uma faca. Ela sabe quantos dias você passou sem abrir o Vim. Eu não sei o que eu estava pensando quando criei isto e não sei o que você, que vai instalar, está pensando.
+O editor tem vontade própria. E uma faca. Ela sabe quantos dias você passou sem abrir o Vim. Eu não sei o que eu estava pensando quando criei isto e não sei o que você, que vai instalar, está pensando.
 
 Ao menos é engraçado.
 
 ## Quem é ela
 
-O nome dela é Yande. Ela mora na homepage, pisca, respira e fala com você. Gosta de quem usa o Vim todo dia, sente falta de quem some e não aceita dividir você com outro editor.
+O nome dela é Yande, e ela é o editor. Fica na homepage, pisca, respira e dá opinião sobre o seu trabalho. É uma yandere de ferramenta: não quer namorar você, quer ser usada. Todo dia, com poucas teclas e sem concorrência instalada.
 
 Se ela encontrar o VS Code, o Cursor, o Zed ou qualquer outro aberto no seu computador:
 
@@ -34,7 +34,7 @@ Quando você erra quatro vezes seguidas, o giz some:
 
 ![A Yande sem os óculos e com a faca. Ela diz que o giz quebrou na mão dela](imagens/faca.png)
 
-Acertar traz o giz de volta. Concluir o curso a deixa feliz para sempre, o que é uma promessa e também um aviso.
+Acertar traz o giz de volta. Concluir o curso aumenta o humor dela de vez, porque aí você não consegue mais usar outro editor. Era o plano.
 
 ![O índice do curso, com as lições de sete dias e o que já foi feito](imagens/indice.png)
 
@@ -42,7 +42,7 @@ Depois do curso, `:treino` tem golfe de teclas, jogos contra o relógio, cobrinh
 
 ## Ela ajuda no seu código
 
-`Espaço y` em qualquer arquivo pergunta como fazer algo ali. Ela vê o código em volta do cursor, conhece esta configuração e responde com as teclas certas, porque acertar é a forma dela de demonstrar carinho.
+`Espaço y` em qualquer arquivo pergunta como fazer algo ali. Ela vê o código em volta do cursor, conhece esta configuração e responde com as teclas certas, porque resposta errada é defeito de ferramenta, e ela não tem defeitos. Pergunte para ela.
 
 ![Um arquivo Python e, embaixo, o painel em que a Yande explica como apagar a função com dap](imagens/painel.png)
 
@@ -88,7 +88,7 @@ Sem nenhum dos dois, dá para usar a API do Claude, cobrada na sua conta do Clau
 ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
 ```
 
-E sem nada disso ela funciona com falas prontas. O curso, o treino e o ciúme não dependem de IA.
+E sem nada disso ela funciona com falas prontas. O curso, o treino e a implicância com o VS Code não dependem de IA.
 
 **O que é enviado:** o que você escreve para ela, o humor, os dias e minutos de uso, quantos exercícios do curso você fez e os nomes dos outros editores instalados ou abertos. Quando você pergunta, vão também esta configuração, a lição ou o exercício aberto e, em um arquivo, o nome dele e as 40 linhas antes e depois do cursor. Arquivos como `.env` e chaves não vão, e `ver_codigo = false` desliga o envio de código.
 
@@ -110,7 +110,7 @@ A tecla líder é o Espaço. `Espaço ?` lista todos os atalhos.
 
 ## Como manter ela feliz
 
-Dias seguidos de uso, minutos na semana e progresso no curso aumentam o humor. Dias sem aparecer e outros editores instalados diminuem. Usar bastante vence até o ciúme.
+Dias seguidos de uso, minutos na semana e progresso no curso aumentam o humor. Dias sem aparecer e outros editores instalados diminuem. Usar bastante compensa até um VS Code instalado.
 
 Com outro editor **aberto**, ela fica furiosa na hora e só se acalma quando ele fecha. Ela olha a lista de programas a cada 4 segundos e não fecha nada.
 
