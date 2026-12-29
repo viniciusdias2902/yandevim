@@ -12,6 +12,7 @@ require('config.root')
 require('plugins.theme')
 require('plugins.snacks')
 require('plugins.treesitter')
+require('config.pairs') -- before the completion, which also uses Enter
 require('plugins.completion')
 
 require('config.lsp')

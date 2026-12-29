@@ -15,6 +15,8 @@ o.shiftwidth = 4
 o.tabstop = 4
 o.softtabstop = -1 -- uses shiftwidth
 o.smartindent = true
+-- Python inside brackets: one level, and the closing one goes back to the start, as formatters do.
+vim.g.python_indent = { open_paren = 'shiftwidth()', nested_paren = 'shiftwidth()', continue = 'shiftwidth()', closed_paren_align_last_line = false }
 
 -- Search: ignores case, unless you type a capital letter
 o.ignorecase = true

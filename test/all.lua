@@ -318,6 +318,43 @@ for _, goal in ipairs { 'loja', 'loja/src/app.py' } do
 end
 end
 if part == 7 then
+-- ── Pairs ───────────────────────────────────────────────────────────────────
+t = open('', nil, nil, without_rival)
+for _, case in ipairs {
+  { 'py', 'print("hi")', 'print("hi")' }, -- typing the closing ones does not repeat them
+  { 'py', 'print("hi', 'print("hi")' },
+  { 'py', 'f("a", [1, {"b": 2', 'f("a", [1, {"b": 2}])' },
+  { 'py', 'x = f"{y', 'x = f"{y}"' },
+  { 'py', '"""doc', '"""doc"""' },
+  { 'py', '"""doc"""', '"""doc"""' },
+  { 'py', 'x = ""', 'x = ""' },
+  { 'py', "# don't", "# don't" },
+  { 'py', 'word<Esc>I(', '(word' },
+  { 'py', '"a"<Esc>I(', '("a"' },
+  { 'py', '(<BS>', '' },
+  { 'py', '"<BS>a', 'a' },
+  { 'py', '"\\"', '"\\""' },
+  { 'py', 'a(b<Esc>u', '' },
+  { 'py', 'a(b<Esc>.', 'a(a(b)b)' },
+  { 'py', 'x = [<CR>1,', 'x = [\n    1,\n]' },
+  { 'js', 'if (a) {<CR>b()', 'if (a) {\n  b()\n}' },
+  { 'js', 'if (a > b && c < d) x', 'if (a > b && c < d) x' },
+  { 'html', '<p class="a">hi', '<p class="a">hi</p>' },
+  { 'html', '<br>hi', '<br>hi' },
+  { 'html', '<ul><CR><li>a', '<ul>\n  <li>a</li>\n</ul>' },
+  { 'tsx', 'x = <A b={() => c} />', 'x = <A b={() => c} />' },
+  { 'tsx', 'x = <A.B b={() => c}>d', 'x = <A.B b={() => c}>d</A.B>' },
+  { 'tsx', 'useState<string>()', 'useState<string>()' },
+  { 'txt', 'olá (é', 'olá (é)' },
+} do
+  t.lua('vim.cmd("enew! | setlocal noswapfile") vim.api.nvim_buf_set_name(0, vim.fn.tempname() .. "." .. ...) vim.cmd("filetype detect") vim.o.clipboard = ""', case[1])
+  t.rq('nvim_input', 'i' .. case[2]:gsub('<', '<lt>'):gsub('<lt>(%u%u?%l*>)', '<%1') .. '<Esc>')
+  vim.wait(120)
+  local got = t.lua([[return table.concat(vim.api.nvim_buf_get_lines(0, 0, -1, false), '\n')]])
+  expect('pairs, ' .. case[1] .. ': ' .. case[2], got == case[3], got)
+end
+expect('no errors with pairs', t.lua([[return vim.v.errmsg]]) == '', t.lua([[return vim.v.errmsg]]))
+t.close()
 -- ── Languages ───────────────────────────────────────────────────────────────
 local en, pt = require('yandevim.lang.en'), require('yandevim.lang.pt')
 local function formats(s) return table.concat(vim.iter(s:gmatch('%%[%d.]*[sdf%%]')):totable(), ' ') end

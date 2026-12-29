@@ -18,6 +18,7 @@ require('snacks').setup({
     },
   },
   indent = { enabled = true, animate = { enabled = false } }, -- indentation guides
+  words = { enabled = true }, -- shows the other uses of the name under the cursor
   input = { enabled = true }, -- the box for typing names
   notifier = { enabled = true }, -- notifications in the corner of the screen
   bigfile = { enabled = true }, -- turns off heavy features in huge files
