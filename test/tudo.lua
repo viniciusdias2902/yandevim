@@ -47,7 +47,12 @@ for _, c in ipairs { 'fg', 'fg_dim', 'fg_alt', 'red', 'green', 'yellow', 'blue',
 end
 for _, p in ipairs { { 'fg', 'bar' }, { 'fg_bar_off', 'bar_off' }, { 'fg_dim', 'dim' }, { 'on_goal', 'goal' }, { 'fg', 'pick' }, { 'fg', 'region' } } do espera('contraste ' .. p[1] .. '/' .. p[2], contraste(p[1], p[2]) >= 7) end
 
--- Ela só ameaça. A única gravação é a do arquivo de humor e o único programa além do curl é o login.
+local ps = require('yandevim.rivais').nos_processos
+espera('vê o VS Code aberto no macOS', vim.deep_equal(ps('/sbin/launchd\n/Applications/Visual Studio Code.app/Contents/MacOS/Code\n'), { 'VS Code' }))
+espera('e no Linux', vim.deep_equal(ps('systemd\ncode\nzeditor\n'), { 'VS Code', 'Zed' }))
+espera('sem confundir com outros', #ps('/Applications/MaCursor.app/Contents/MacOS/MaCursor\n/Applications/Visual Studio Code.app/Contents/Frameworks/x\ncodesign\n') == 0)
+
+-- Ela só ameaça. A única gravação é a do arquivo de humor e os únicos programas são o curl, o login e o ps.
 for nome in vim.fs.dir(raiz .. '/lua/yandevim') do
   local codigo = table.concat(vim.fn.readfile(raiz .. '/lua/yandevim/' .. nome), '\n')
   for _, ruim in ipairs { 'os%.remove', 'os%.execute', 'io%.popen', 'fs_unlink', 'fs_rmdir', 'vim%.fn%.delete', 'vim%.fs%.rm', 'vim%.fn%.system', 'vim%.cmd[^\n]*!' } do
@@ -76,7 +81,7 @@ local function abrir(chave, colunas, linhas, preparar)
   return t
 end
 -- O arquivo de humor dos testes é outro, para não contar como uso.
-local prepara = ([[package.preload['yandevim.rivais'] = function() return { procurar = function() return RIVAIS end } end
+local prepara = ([[package.preload['yandevim.rivais'] = function() return { procurar = function() return RIVAIS end, abertos = function(cb) cb(ABERTOS or {}) end } end
   vim.api.nvim_create_autocmd('SourcePost', { callback = function() end })
   local antes = require
   function require(nome)
@@ -103,7 +108,16 @@ espera('j anda pelo menu', t.lua('return vim.fn.line(".")') == linha + 2)
 t.rq('nvim_input', 'gg'); vim.wait(100); t.rq('nvim_input', 'c'); vim.wait(300)
 t.rq('nvim_input', 'oi<CR>')
 espera('sem chave ela reclama', t.ve('chave') and t.ve('você: oi'), t.tela())
+t.lua([[ABERTOS = { 'VS Code' }]])
+espera('ela flagra o VS Code aberto', vim.wait(9000, function() return t.lua([[local y = require('yandevim') return #y.abertos == 1 and y.estado.fala:find('VS Code') ~= nil and y.estado.voce == nil]]) end, 50) and t.ve('furiosa'), t.tela())
+t.lua([[ABERTOS = {} require('yandevim').olhar()]])
+espera('e se acalma quando fecha', t.lua([[local y = require('yandevim') return #y.abertos == 0 and (y.estado.fala:find('Fechou') or y.estado.fala:find('morreu')) ~= nil]]))
 t.rq('nvim_input', '<Esc>n'); vim.wait(300)
+t.lua([[vim.cmd('doautocmd FocusLost') AVISOS = {} vim.notify = function(m) AVISOS[#AVISOS + 1] = m end ABERTOS = { 'VS Code' } require('yandevim').olhar()]])
+espera('fora da homepage, o aviso espera você voltar', t.lua('return #AVISOS') == 0)
+t.lua([[vim.cmd('doautocmd FocusGained') require('yandevim').olhar()]])
+espera('e aparece uma vez só', t.lua('return #AVISOS') == 1 and t.lua('return AVISOS[1]'):find('VS Code') ~= nil)
+t.lua([[ABERTOS = {} require('yandevim').olhar()]])
 espera('arquivo novo volta ao normal', t.lua([[return vim.wo.number and vim.bo.filetype == '' and vim.bo.modifiable]]))
 t.rq('nvim_input', ' h'); vim.wait(300)
 espera('Espaço h volta para ela', t.lua('return vim.bo.filetype') == 'yandevim')
@@ -113,6 +127,10 @@ vim.fn.mkdir(tmp .. '/projeto'); vim.fn.writefile({ 'x' }, tmp .. '/projeto/acha
 t.rq('nvim_input', '<C-u>' .. tmp .. '/projeto<CR>')
 espera('e mostra os arquivos dela', t.ve('achado.txt'), t.tela())
 espera('sem erros', t.lua([[return vim.v.errmsg]]) == '', t.lua([[return vim.fn.execute('messages')]]))
+t.fechar()
+
+t = abrir('', nil, nil, "ABERTOS = { 'VS Code' } " .. com_rival)
+espera('já abre furiosa se ele estiver aberto', vim.wait(5000, function() return t.lua([[local y = require('yandevim') return #y.abertos == 1 and y.estado.fala:find('VS Code') ~= nil]]) end, 40) and t.ve('furiosa'), t.tela())
 t.fechar()
 
 t = abrir('chave-de-teste', nil, nil, sem_rival)

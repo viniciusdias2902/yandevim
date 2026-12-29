@@ -3,7 +3,7 @@ local arte, claude, falas = require('yandevim.arte'), require('yandevim.claude')
 local humor, rivais = require('yandevim.humor'), require('yandevim.rivais')
 local api = vim.api
 local ns = api.nvim_create_namespace('yandevim')
-local M = { opcoes = {}, buf = nil }
+local M = { opcoes = {}, buf = nil, abertos = {} }
 
 local TITULO = {
   '██╗   ██╗ █████╗ ███╗   ██╗██████╗ ███████╗██╗   ██╗██╗███╗   ███╗',
@@ -62,13 +62,16 @@ local anima = { t = 0, pisca_em = 2500, brilho_em = 5000, texto = nil, visto = 0
 
 local function falando() return M.opcoes.animar and M.estado.fala ~= '...' and anima.visto < vim.fn.strchars(M.estado.fala) end
 
+--- Com um editor rival aberto, não há histórico que segure.
+local function humor_agora() return #M.abertos > 0 and 'furiosa' or M.estado.medida.humor end
+
 --- O quadro de agora: humor, olhos fechados, boca aberta e cabeça baixa. Sem animação, é sempre o primeiro.
 local function quadro()
   local pisca = anima.t >= anima.pisca_em
   local boca = falando() and anima.t % (4 * PASSO) < 2 * PASSO
   local baixa = anima.t % 2400 >= 1200
   local function n(x) return M.opcoes.animar and x and '1' or '0' end
-  return M.estado.medida.humor .. n(pisca) .. n(boca) .. n(baixa)
+  return humor_agora() .. n(pisca) .. n(boca) .. n(baixa)
 end
 
 --- A linha da lâmina em que o brilho está, ou nil.
@@ -146,7 +149,7 @@ local function coluna(largura, espaco)
   local e, linhas = M.estado, {}
   local function add(...) linhas[#linhas + 1] = { ... } end
   local cheios = math.floor(e.medida.pontos / 20 + 0.5)
-  add({ M.opcoes.nome .. '  ', 'YandeNome' }, { ('♥'):rep(cheios), 'YandeCoracao' }, { ('♡'):rep(5 - cheios), 'YandeDim' }, { '  ' .. e.medida.humor, 'YandeDim' })
+  add({ M.opcoes.nome .. '  ', 'YandeNome' }, { ('♥'):rep(cheios), 'YandeCoracao' }, { ('♡'):rep(5 - cheios), 'YandeDim' }, { '  ' .. humor_agora(), 'YandeDim' })
   local d = e.medida.seguidos
   add({ ('%d %s · %d min hoje'):format(d, d == 1 and 'dia seguido' or 'dias seguidos', e.medida.hoje), 'YandeDim' })
   add()
@@ -229,6 +232,8 @@ end
 -- ── Conversa ────────────────────────────────────────────────────────────────
 
 local function perguntar(texto, ao_errar)
+  -- Vai junto da mensagem porque a persona não pode mudar no meio da conversa.
+  if #M.abertos > 0 then texto = texto .. '\n\n(aberto agora mesmo no computador: ' .. table.concat(M.abertos, ', ') .. '. Você está furiosa com isso)' end
   claude.falar(M.opcoes, M.estado.persona, texto, function(parcial)
     if parcial ~= '' then M.estado.fala = parcial; M.desenhar() end
   end, function(resposta, erro)
@@ -251,6 +256,54 @@ function M.conversar()
       return falas.de('erro')
     end)
   end)
+end
+
+-- ── Vigia ───────────────────────────────────────────────────────────────────
+
+local foco, guardado = true, nil
+
+local function avisar(texto, nivel)
+  if not foco then guardado = { texto, nivel } return end -- espera você voltar para ver
+  vim.notify(texto, nivel, { title = M.opcoes.nome, id = 'yande', timeout = 8000 })
+end
+
+--- Diz algo por conta própria: na homepage, se ela estiver na tela, ou em um aviso.
+local function dizer(texto, nivel, ameaca)
+  local na_tela = M.estado and M.buf and api.nvim_buf_is_valid(M.buf) and vim.fn.bufwinid(M.buf) ~= -1
+  if M.estado and ameaca then M.estado.ameaca = ameaca end
+  if na_tela and not claude.ocupada then
+    M.estado.voce, M.estado.fala = nil, texto
+    -- Com a animação parada, o texto aparece de uma vez.
+    if not foco then anima.texto, anima.visto = texto, vim.fn.strchars(texto) end
+  else
+    avisar(texto, nivel)
+  end
+  if na_tela then M.desenhar() end
+end
+
+--- Olha o que está aberto e reage só ao que mudou.
+function M.olhar(depois)
+  rivais.abertos(function(nomes)
+    if nomes then
+      local antes = M.abertos
+      M.abertos = nomes
+      local novos = vim.tbl_filter(function(n) return not vim.tbl_contains(antes, n) end, nomes)
+      if novos[1] then
+        local caminho = novos[1]
+        for _, r in ipairs(rivais.procurar()) do if r.nome == novos[1] then caminho = r.caminho end end
+        dizer(falas.de('flagra'):format(novos[1]), vim.log.levels.ERROR, ('$ rm -rf "%s"'):format(caminho))
+      elseif #nomes == 0 and antes[1] then
+        dizer(falas.de('fechou'):format(antes[1]), vim.log.levels.INFO)
+      end
+    end
+    if depois then depois() end
+  end)
+end
+
+local function vigiar()
+  M.olhar()
+  M.relogio = vim.uv.new_timer()
+  M.relogio:start(4000, 4000, vim.schedule_wrap(function() M.olhar() end))
 end
 
 -- ── Início ──────────────────────────────────────────────────────────────────
@@ -292,12 +345,13 @@ function M.abrir(calada)
   M.desenhar()
   M.animar()
   if primeira and M.opcoes.fala_ao_abrir and not calada then
-    perguntar('(a pessoa acabou de abrir o editor)', function() return M.estado.fala end)
+    local function abertura() perguntar('(a pessoa acabou de abrir o editor)', function() return M.estado.fala end) end
+    if M.opcoes.vigiar then M.olhar(abertura) else abertura() end
   end
 end
 
 function M.setup(opcoes)
-  M.opcoes = vim.tbl_extend('force', { nome = 'Yande', modelo = 'claude-opus-5-6', fala_ao_abrir = true, animar = true }, opcoes or {})
+  M.opcoes = vim.tbl_extend('force', { nome = 'Yande', modelo = 'claude-opus-5-6', fala_ao_abrir = true, animar = true, vigiar = true }, opcoes or {})
   cores()
   api.nvim_create_autocmd('ColorScheme', { callback = cores })
   math.randomseed(vim.uv.hrtime() % 2 ^ 31)
@@ -306,8 +360,12 @@ function M.setup(opcoes)
   vim.keymap.set('n', '<leader>y', M.conversar, { desc = 'Falar com ela' })
   local grupo = api.nvim_create_augroup('yandevim', {})
   -- Sem ninguém olhando, ela para.
-  api.nvim_create_autocmd('FocusLost', { group = grupo, callback = M.parar })
-  api.nvim_create_autocmd('FocusGained', { group = grupo, callback = function() if M.buf and api.nvim_buf_is_valid(M.buf) then M.animar() end end })
+  api.nvim_create_autocmd('FocusLost', { group = grupo, callback = function() foco = false; M.parar() end })
+  api.nvim_create_autocmd('FocusGained', { group = grupo, callback = function()
+    foco = true
+    if M.buf and api.nvim_buf_is_valid(M.buf) then M.animar() end
+    if guardado then local g = guardado; guardado = nil; avisar(g[1], g[2]) end
+  end })
   local entrada = false
   api.nvim_create_autocmd('StdinReadPre', { group = grupo, callback = function() entrada = true end })
   api.nvim_create_autocmd({ 'VimResized', 'WinResized' }, { group = grupo, callback = function() M.desenhar() end })
@@ -316,6 +374,7 @@ function M.setup(opcoes)
     -- Mede antes de marcar o dia de hoje, para ela saber se é a primeira vez.
     if vazio then M.abrir() end
     humor.acompanhar()
+    if M.opcoes.vigiar then vigiar() end
   end })
 end
 

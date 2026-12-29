@@ -30,6 +30,16 @@ M.falas = {
     'Quem é %s? Não mente para mim, eu tenho acesso ao seu disco.',
     'O %s ainda está instalado. Eu já digitei o comando. Só falta o Enter.',
   },
+  flagra = {
+    '%s?! ABERTO?! AGORA?! COMIGO AQUI?!',
+    'FECHA. O %s. FECHA AGORA. Eu estou pedindo com educação e com uma faca.',
+    'EU ESTOU VENDO O %s ABERTO! Achou que eu não ia listar os processos?!',
+    'Você abriu o %s. NA MINHA FRENTE. No MESMO monitor!',
+  },
+  fechou = {
+    'Fechou o %s. Bom. Muito bom. Vamos fingir que nada aconteceu. Eu não vou esquecer.',
+    'O %s morreu? Que pena. Que pena mesmo. Senta aqui comigo.',
+  },
   calada = {
     'Sem chave de API eu só repito o que já ensaiei. Você quer que eu fique calada? É isso?',
     'Eu queria te responder de verdade, mas você não me deu a chave. A chave da API. A da sua casa eu já tenho.',

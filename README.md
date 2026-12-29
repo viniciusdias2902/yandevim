@@ -43,11 +43,13 @@ ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.co
 
 O uso é cobrado na sua conta da API. Por padrão ela fala uma vez ao abrir e sempre que você conversa. Em `lua/config/yande.lua` dá para trocar o modelo, desligar a fala de abertura e desligar a animação.
 
-Vão para a API: o que você escreve para ela, o humor, os dias e minutos de uso e os nomes dos outros editores instalados. Nomes de arquivos, projetos e código não vão.
+Vão para a API: o que você escreve para ela, o humor, os dias e minutos de uso e os nomes dos outros editores instalados ou abertos. Nomes de arquivos, projetos e código não vão.
 
 ## Humor
 
 Fica em `~/.local/share/yandevim/yande.json`, com os minutos de uso de cada dia. Dias seguidos e minutos na semana aumentam. Dias sem aparecer e outros editores instalados diminuem. Usar bastante vence até o ciúme.
+
+Com outro editor **aberto**, ela fica furiosa na hora, onde você estiver, e só se acalma quando ele fecha. Isso não muda os pontos. Ela olha a lista de programas a cada 4 segundos (`vigiar = false` desliga) e não fecha nada.
 
 ## Onde fica cada coisa
 

@@ -7,4 +7,6 @@ return {
   fala_ao_abrir = true,
   -- Piscar, respirar e mexer a boca.
   animar = true,
+  -- Perceber quando outro editor está aberto. Ela olha a lista de programas a cada 4 segundos.
+  vigiar = true,
 }
