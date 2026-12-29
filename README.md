@@ -4,7 +4,7 @@ Uma distribuição do Neovim para quem está começando. Vem pronta, com explora
 
 bem de perto...
 
-![A homepage do Yandevim: o título, a Yande sorrindo com uma faca de cozinha na mão e o menu](imagens/casa.png)
+![A homepage do Yandevim: o título, a Yande sorrindo com uma faca de cozinha na mão e o menu](images/home.png)
 
 ...
 
@@ -22,7 +22,7 @@ Falando em concorrência.
 
 Se ela encontrar o VS Code, o Cursor, o Zed ou qualquer outro editor aberto no seu computador...
 
-![A Yande furiosa, com a faca suja, dizendo que viu o VS Code aberto. Embaixo, o texto de um comando rm -rf](imagens/furia.png)
+![A Yande furiosa, com a faca suja, dizendo que viu o VS Code aberto. Embaixo, o texto de um comando rm -rf](images/fury.png)
 
 **Ela só ameaça.** O `rm -rf` é um texto na tela. Nenhuma parte do código apaga arquivos seus, a conversa com a IA não tem ferramentas e os testes conferem isso. Pode respirar... ela está contando, mas pode.
 
@@ -30,19 +30,19 @@ Se ela encontrar o VS Code, o Cursor, o Zed ou qualquer outro editor aberto no s
 
 `:curso` abre o [curso intensivo de Vim](https://vim.viniciusdias.tech) inteiro, com ela de professora. Tem óculos, tem giz e tem exercício de verdade, com contagem de teclas e comparação com uma solução curta.
 
-![Uma lição: o texto à esquerda, o exercício à direita e a Yande embaixo, de óculos e com um giz](imagens/aula.png)
+![Uma lição: o texto à esquerda, o exercício à direita e a Yande embaixo, de óculos e com um giz](images/lesson.png)
 
 Quando você acerta, ela comemora:
 
-![Animação da Yande pulando com olhos de coração depois de um acerto](imagens/acerto.gif)
+![Animação da Yande pulando com olhos de coração depois de um acerto](images/hit.gif)
 
 Quando você erra uma vez, tudo bem. Duas, ela respira fundo. Quatro seguidas... o giz some:
 
-![A Yande sem os óculos e com a faca. Ela diz que guardou o giz e que a faca aponta melhor](imagens/faca.png)
+![A Yande sem os óculos e com a faca. Ela diz que guardou o giz e que a faca aponta melhor](images/knife.png)
 
 Acertar traz o giz de volta. Concluir o curso aumenta o humor dela de vez, porque aí você não consegue mais usar outro editor... era o plano desde a lição 1.1.
 
-![O índice do curso, com as lições de sete dias e o que já foi feito](imagens/indice.png)
+![O índice do curso, com as lições de sete dias e o que já foi feito](images/index.png)
 
 Depois do curso, `:treino` tem golfe de teclas, jogos contra o relógio, cobrinha e a revisão dos exercícios em que você gastou mais teclas.
 
@@ -50,7 +50,7 @@ Depois do curso, `:treino` tem golfe de teclas, jogos contra o relógio, cobrinh
 
 `Espaço y` em qualquer arquivo pergunta como fazer algo ali. Ela vê o código em volta do cursor, conhece esta configuração e responde com as teclas certas, porque resposta errada é defeito de ferramenta, e ela não tem defeitos. Pergunte para ela.
 
-![Um arquivo Python e, embaixo, o painel em que a Yande explica como apagar a função com dap](imagens/painel.png)
+![Um arquivo Python e, embaixo, o painel em que a Yande explica como apagar a função com dap](images/panel.png)
 
 ## Ela na sua área de trabalho
 
@@ -58,16 +58,16 @@ Porque só dentro do terminal era pouco... Clique para abrir em tamanho original
 
 | Ela pedindo com educação | Ela sem pedir |
 | --- | --- |
-| [![Papel de parede: a Yande sorrindo com a faca. Ao lado, :q e a resposta E37: Ainda não](wallpapers/yande-calma-3840x2160.png)](wallpapers/yande-calma-3840x2160.png) | [![Papel de parede: a Yande furiosa, de perto, com a faca suja. Ao lado, :q! e a resposta E37: Não](wallpapers/yande-furiosa-3840x2160.png)](wallpapers/yande-furiosa-3840x2160.png) |
-| [16:9](wallpapers/yande-calma-3840x2160.png) · [16:10](wallpapers/yande-calma-3840x2400.png) · [ultrawide](wallpapers/yande-calma-5120x2160.png) | [16:9](wallpapers/yande-furiosa-3840x2160.png) · [16:10](wallpapers/yande-furiosa-3840x2400.png) · [ultrawide](wallpapers/yande-furiosa-5120x2160.png) |
+| [![Papel de parede: a Yande sorrindo com a faca. Ao lado, :q e a resposta E37: Ainda não](wallpapers/yande-calm-3840x2160.png)](wallpapers/yande-calm-3840x2160.png) | [![Papel de parede: a Yande furiosa, de perto, com a faca suja. Ao lado, :q! e a resposta E37: Não](wallpapers/yande-furious-3840x2160.png)](wallpapers/yande-furious-3840x2160.png) |
+| [16:9](wallpapers/yande-calm-3840x2160.png) · [16:10](wallpapers/yande-calm-3840x2400.png) · [ultrawide](wallpapers/yande-calm-5120x2160.png) | [16:9](wallpapers/yande-furious-3840x2160.png) · [16:10](wallpapers/yande-furious-3840x2400.png) · [ultrawide](wallpapers/yande-furious-5120x2160.png) |
 
 O 16:10 é o dos MacBooks. Se alguém perguntar no trabalho, é arte em pixel.
 
 ## Ela no terminal inteiro
 
-Já que o editor é dela e o papel de parede também... o terminal ao redor não ia escapar. Os temas estão em [`terminais/`](terminais):
+Já que o editor é dela e o papel de parede também... o terminal ao redor não ia escapar. Os temas estão em [`terminals/`](terminals):
 
-![As cores do tema: uma lista de arquivos, um diff do git e as 16 cores](imagens/terminal.png)
+![As cores do tema: uma lista de arquivos, um diff do git e as 16 cores](images/terminal.png)
 
 Os comandos partem de `~/.config/yandevim`, onde a instalação abaixo põe tudo.
 
@@ -75,7 +75,7 @@ Os comandos partem de `~/.config/yandevim`, onde a instalação abaixo põe tudo
 
 ```sh
 mkdir -p ~/.config/ghostty/themes
-ln -s ~/.config/yandevim/terminais/ghostty/yandevim ~/.config/ghostty/themes/yandevim
+ln -s ~/.config/yandevim/terminals/ghostty/yandevim ~/.config/ghostty/themes/yandevim
 ```
 
 Depois, no arquivo de configuração do Ghostty: `theme = yandevim`
@@ -83,19 +83,19 @@ Depois, no arquivo de configuração do Ghostty: `theme = yandevim`
 **kitty**, no `~/.config/kitty/kitty.conf`:
 
 ```conf
-include ${HOME}/.config/yandevim/terminais/kitty/yandevim.conf
+include ${HOME}/.config/yandevim/terminals/kitty/yandevim.conf
 ```
 
 **Alacritty**, no `~/.config/alacritty/alacritty.toml`:
 
 ```toml
 [general]
-import = ["~/.config/yandevim/terminais/alacritty/yandevim.toml"]
+import = ["~/.config/yandevim/terminals/alacritty/yandevim.toml"]
 ```
 
-**iTerm2:** abra [`Yandevim.itermcolors`](terminais/iterm2/Yandevim.itermcolors) e escolha **Yandevim** em Settings → Profiles → Colors → Color Presets.
+**iTerm2:** abra [`Yandevim.itermcolors`](terminals/iterm2/Yandevim.itermcolors) e escolha **Yandevim** em Settings → Profiles → Colors → Color Presets.
 
-**Terminal da Apple:** abra [`Yandevim.terminal`](terminais/terminal-app/Yandevim.terminal). Uma janela já aparece com as cores, e em Ajustes → Perfis dá para deixar como padrão.
+**Terminal da Apple:** abra [`Yandevim.terminal`](terminals/terminal-app/Yandevim.terminal). Uma janela já aparece com as cores, e em Ajustes → Perfis dá para deixar como padrão.
 
 ## Instalar
 
@@ -143,7 +143,7 @@ ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.co
 
 E sem nada disso ela funciona com falas prontas. O curso, o treino e a implicância com o VS Code não dependem de IA.
 
-**O que é enviado:** o que você escreve para ela, o humor, os dias e minutos de uso, quantos exercícios do curso você fez e os nomes dos outros editores instalados ou abertos. Quando você pergunta, vão também esta configuração, a lição ou o exercício aberto e, em um arquivo, o nome dele e as 40 linhas antes e depois do cursor. Arquivos como `.env` e chaves não vão, e `ver_codigo = false` desliga o envio de código.
+**O que é enviado:** o que você escreve para ela, o humor, os dias e minutos de uso, quantos exercícios do curso você fez e os nomes dos outros editores instalados ou abertos. Quando você pergunta, vão também esta configuração, a lição ou o exercício aberto e, em um arquivo, o nome dele e as 40 linhas antes e depois do cursor. Arquivos como `.env` e chaves não vão, e `send_code = false` desliga o envio de código.
 
 ## Teclas
 
@@ -159,8 +159,16 @@ A tecla líder é o Espaço. `Espaço ?` lista todos os atalhos.
 | `Espaço Espaço` | abre um arquivo pelo nome |
 | `Espaço /` | busca um texto no projeto |
 | `Espaço r` | salva e roda o arquivo: Python, com o ambiente virtual do projeto, JavaScript, TypeScript, shell e Lua |
-| `:curso` | curso, no índice. `:curso 4.1` vai direto para a lição |
-| `:treino` | treino |
+| `:curso` | curso, no índice. `:curso 4.1` vai direto para a lição. `:course` faz o mesmo |
+| `:treino` | treino. `:practice` faz o mesmo |
+
+Enquanto você digita, ela fecha parênteses, colchetes, chaves, aspas e tags de HTML e JSX. Digitar o fechamento passa por cima dele, Backspace apaga o par vazio e Enter abre o par em três linhas. Nos exercícios do curso isso fica desligado, porque lá quem digita é você...
+
+## Português ou inglês
+
+O editor e a Yande têm idiomas separados. Dá para deixar os menus e atalhos em inglês e continuar sendo ameaçado em português, por exemplo. Aperte `l` na homepage: ela pergunta primeiro o idioma do editor e depois o dela, que vale também para o curso e o treino. A troca é na hora e fica guardada.
+
+Sem escolha, os dois seguem o idioma do sistema. Também dá para fixar em `lua/config/yande.lua`, com `language` e `speech`.
 
 ## Como manter ela feliz
 
@@ -168,26 +176,26 @@ Dias seguidos de uso, minutos na semana e progresso no curso aumentam o humor. D
 
 Com outro editor **aberto**, ela fica furiosa na hora e só se acalma quando ele fecha. Ela olha a lista de programas a cada 4 segundos e não fecha nada.
 
-Tudo fica em `~/.local/share/yandevim`, no seu computador. Em `lua/config/yande.lua` dá para mudar o nome dela, o modelo, a fala de abertura, a animação e a vigilância.
+Tudo fica em `~/.local/share/yandevim`, no seu computador. Em `lua/config/yande.lua` dá para mudar o nome dela, os idiomas, o modelo, a fala de abertura, a animação e a vigilância.
 
 ## Onde fica cada coisa
 
 | Arquivo | O que tem |
 | --- | --- |
 | `lua/yandevim/init.lua` | a homepage, o painel e a animação |
-| `lua/yandevim/pratica.lua` | o curso e o treino |
-| `lua/yandevim/claude.lua` | a personagem e a conversa com a IA |
-| `lua/yandevim/contexto.lua` | o que ela sabe da configuração e do código |
-| `lua/yandevim/falas.lua` | as falas prontas |
-| `lua/yandevim/humor.lua`, `rivais.lua` | o humor e a procura por outros editores |
-| `lua/tema.lua` | o tema vermelho e as 16 cores do terminal |
-| `terminais/` | os temas de terminal, gerados por `ferramentas/terminais.lua` |
-| `arte/yande.mjs` | o desenho dela |
-| `arte/desenho.mjs`, `arte/wallpaper.mjs` | convertem o desenho para o terminal (`lua/yandevim/arte.lua`) e para os papéis de parede |
-| `dados/curso.json` | as lições e os exercícios, trazidos do curso por `ferramentas/curso.lua` |
+| `lua/yandevim/practice.lua` | o curso e o treino |
+| `lua/yandevim/chat.lua` | a conversa com a IA |
+| `lua/yandevim/context.lua` | o que ela sabe da configuração e do código |
+| `lua/yandevim/lang/` | as falas prontas, a personagem e as traduções, em um arquivo por idioma |
+| `lua/yandevim/mood.lua`, `rivals.lua` | o humor e a procura por outros editores |
+| `lua/yandevim/theme.lua` | o tema vermelho e as 16 cores do terminal |
+| `terminals/` | os temas de terminal, gerados por `tools/terminals.lua` |
+| `art/yande.mjs` | o desenho dela |
+| `art/draw.mjs`, `art/wallpaper.mjs` | convertem o desenho para o terminal (`lua/yandevim/art.lua`) e para os papéis de parede |
+| `data/course.pt.json`, `course.en.json` | as lições e os exercícios, trazidos do curso por `tools/course.lua` |
 | `lua/config`, `lua/plugins` | o resto da configuração |
 
-Testes, com os plugins instalados: `nvim --clean -l test/tudo.lua` e `nvim --clean -l test/pratica.lua`. O segundo faz o curso inteiro sozinho em uns 20 segundos. Ela não se impressionou...
+Testes, com os plugins instalados: `nvim --clean -l test/all.lua` e `nvim --clean -l test/practice.lua`. O segundo faz o curso inteiro sozinho em uns 20 segundos, e com `en` no final faz em inglês. Ela não se impressionou...
 
 ## Créditos
 
