@@ -63,6 +63,40 @@ Porque só dentro do terminal era pouco... Clique para abrir em tamanho original
 
 O 16:10 é o dos MacBooks. Se alguém perguntar no trabalho, é arte em pixel.
 
+## Ela no terminal inteiro
+
+Já que o editor é dela e o papel de parede também... o terminal ao redor não ia escapar. Os temas estão em [`terminais/`](terminais):
+
+![As cores do tema: uma lista de arquivos, um diff do git e as 16 cores](imagens/terminal.png)
+
+Os comandos partem de `~/.config/yandevim`, onde a instalação abaixo põe tudo.
+
+**Ghostty:**
+
+```sh
+mkdir -p ~/.config/ghostty/themes
+ln -s ~/.config/yandevim/terminais/ghostty/yandevim ~/.config/ghostty/themes/yandevim
+```
+
+Depois, no arquivo de configuração do Ghostty: `theme = yandevim`
+
+**kitty**, no `~/.config/kitty/kitty.conf`:
+
+```conf
+include ${HOME}/.config/yandevim/terminais/kitty/yandevim.conf
+```
+
+**Alacritty**, no `~/.config/alacritty/alacritty.toml`:
+
+```toml
+[general]
+import = ["~/.config/yandevim/terminais/alacritty/yandevim.toml"]
+```
+
+**iTerm2:** abra [`Yandevim.itermcolors`](terminais/iterm2/Yandevim.itermcolors) e escolha **Yandevim** em Settings → Profiles → Colors → Color Presets.
+
+**Terminal da Apple:** abra [`Yandevim.terminal`](terminais/terminal-app/Yandevim.terminal). Uma janela já aparece com as cores, e em Ajustes → Perfis dá para deixar como padrão.
+
 ## Instalar
 
 Precisa do **Neovim 0.13**, do git, de um compilador C e de uma [Nerd Font](https://www.nerdfonts.com) no terminal. Não mexe no seu Neovim: fica em uma pasta separada, então dá para se arrepender depois...
@@ -145,7 +179,8 @@ Tudo fica em `~/.local/share/yandevim`, no seu computador. Em `lua/config/yande.
 | `lua/yandevim/contexto.lua` | o que ela sabe da configuração e do código |
 | `lua/yandevim/falas.lua` | as falas prontas |
 | `lua/yandevim/humor.lua`, `rivais.lua` | o humor e a procura por outros editores |
-| `lua/tema.lua` | o tema vermelho |
+| `lua/tema.lua` | o tema vermelho e as 16 cores do terminal |
+| `terminais/` | os temas de terminal, gerados por `ferramentas/terminais.lua` |
 | `arte/yande.mjs` | o desenho dela |
 | `arte/desenho.mjs`, `arte/wallpaper.mjs` | convertem o desenho para o terminal (`lua/yandevim/arte.lua`) e para os papéis de parede |
 | `dados/curso.json` | as lições e os exercícios, trazidos do curso por `ferramentas/curso.lua` |
