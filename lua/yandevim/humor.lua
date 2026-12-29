@@ -32,9 +32,10 @@ function M.somar(minutos)
 end
 
 --- { pontos = 0..100, humor, seguidos, hoje, semana, ausente }. `ausente` são os dias sem aparecer antes de hoje.
-function M.medir(dias, rivais, agora)
+--- `curso` é quanto do curso já foi feito, de 0 a 1. Concluir vale um bônus que não se perde.
+function M.medir(dias, rivais, agora, curso)
   agora = agora or os.time()
-  local r = { hoje = dias[dia(agora)] or 0, semana = 0, seguidos = 1, ausente = 0, novo = next(dias) == nil }
+  local r = { hoje = dias[dia(agora)] or 0, semana = 0, seguidos = 1, ausente = 0, novo = next(dias) == nil, curso = math.floor(100 * (curso or 0) + 0.5) }
   for i = 0, 6 do r.semana = r.semana + (dias[atras(i, agora)] or 0) end
   while dias[atras(r.seguidos, agora)] do r.seguidos = r.seguidos + 1 end
   if r.seguidos == 1 then
@@ -47,6 +48,7 @@ function M.medir(dias, rivais, agora)
     end
   end
   local p = 45 + 6 * math.min(r.seguidos - 1, 6) + math.floor(math.min(r.semana, 300) / 10) - 6 * math.min(r.ausente, 5) - (rivais > 0 and 20 or 0)
+    + math.floor(15 * (curso or 0)) + ((curso or 0) >= 1 and 30 or 0)
   r.pontos = math.max(0, math.min(100, p))
   r.humor = r.pontos >= 65 and 'feliz' or r.pontos >= 40 and 'desconfiada' or 'furiosa'
   return r
