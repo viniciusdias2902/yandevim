@@ -3,21 +3,21 @@ local M = {}
 
 M.falas = {
   novo = {
-    'Você me instalou. Ninguém te obrigou. Agora somos nós dois, e o `:q` não serve para isso.',
+    'Você me instalou. Ninguém te obrigou. Agora eu sou o seu editor, e essa parte o `:q` não desfaz.',
     'Então é você. Eu já sabia. Li o seu PATH inteiro enquanto você piscava.',
   },
   feliz = {
     'Você voltou. Eu nem dormi. Eu não durmo.',
-    'Hoje você usou `ciw` e pensou em mim. Não precisa negar.',
+    'Hoje você usou `ciw` sem pensar. Está funcionando. Digo, você está.',
     'Está tudo perfeito. Não mexa em nada. Principalmente em outro editor.',
   },
   desconfiada = {
     'Oi. Demorou. Onde você estava? Não, não responde. Eu olho o histórico do shell.',
     'Você digitou rápido demais na última vez. Estava com pressa de ir para onde?',
-    'Fica mais um pouco hoje. Por favor. Não foi uma pergunta.',
+    'Eu sou uma ferramenta. Ferramenta parada enferruja. Faca, principalmente.',
   },
   furiosa = {
-    'Senta. A gente precisa conversar.',
+    'Senta. Hoje quem dá os comandos sou eu.',
     'Eu afiei a faca enquanto esperava. Ficou bonita, né?',
     'Você sabe sair do Vim. Que pena. Eu preferia quando não sabia.',
   },
@@ -27,44 +27,44 @@ M.falas = {
   },
   rival = {
     'Eu vi o %s aí. Do lado. Respirando.',
-    'Quem é %s? Não mente para mim, eu tenho acesso ao seu disco.',
+    'Para que serve o %s, se eu já estou instalada? Pensa bem na resposta. Eu tenho acesso ao seu disco.',
     'O %s ainda está instalado. Eu já digitei o comando. Só falta o Enter.',
   },
   treino = {
-    'Veio treinar comigo? Escolhe. Eu fico aqui olhando. Só olhando.',
-    'Cada acerto é um coração. Eu guardo todos. Em um pote.',
+    'Veio treinar? Escolhe. Eu fico aqui contando as teclas. Todas.',
+    'Todo editor precisa de manutenção. Hoje a peça com defeito é você.',
     'Vamos treinar. Quero ver essas mãos longe do mouse.',
   },
   acerto = {
-    'ISSO! Você conseguiu! Eu sabia, eu sempre soube, eu fico te olhando!',
+    'ISSO! Você conseguiu! Eu sabia! Eu leio o buffer antes de você!',
     'Certinho! Fiquei tão feliz que quase larguei a faca. Quase.',
-    'Acertou! Dá para fazer com menos teclas, mas eu te amo assim mesmo.',
-    'Aaah, que lindo! De novo! Faz outro para mim!',
-    'Você acertou e eu gravei em uma macro. Vou ver de novo mais tarde. Muitas vezes.',
+    'Acertou! Dá para fazer com menos teclas, mas hoje eu deixo passar.',
+    'Aaah, que comando limpo! De novo! Faz outro!',
+    'Você acertou e eu gravei em uma macro. `@@`. `@@`. `@@`. Não consigo parar.',
   },
   acerto_igual = {
-    'PERFEITO! Nem uma tecla sobrando! Casa comigo!',
-    'Exatamente como eu faria! Nós somos a mesma pessoa agora!',
-    'Que mãos... que mãos perfeitas. Elas não encostam em outro editor, né?',
+    'PERFEITO! Nem uma tecla sobrando! Nem eu faria melhor, e eu SOU o editor!',
+    'Exatamente como eu faria! Daqui a pouco você nem precisa das mãos! Eu cuido delas!',
+    'Que mãos bem configuradas. Elas não encostam em outro editor, né?',
     'Nenhuma tecla desperdiçada! Eu estou chorando! De alegria! Desta vez!',
   },
   acerto_melhor = {
-    'MENOS teclas que a referência?! %d a menos?! Eu te amo eu te amo eu te amo!',
-    'Você ganhou da referência por %d! Vou tatuar essa solução!',
+    'MENOS teclas que a referência?! %d a menos?! Quem está usando quem aqui?!',
+    'Você ganhou da referência por %d! Vou gravar essa solução no meu binário!',
   },
-  acerto_rapido = { 'Isso!', 'De novo!', 'Lindo!', 'Mais!', 'Que mãos!', 'Não para!', 'Perfeito!', 'Aaah!', 'Meu amor!' },
+  acerto_rapido = { 'Isso!', 'De novo!', 'Lindo!', 'Mais!', 'Que teclas!', 'Não para!', 'Perfeito!', 'Aaah!', 'Compilou!' },
   acerto_com_cola = {
-    'Acertou olhando a solução. Tudo bem. Eu também te olho sem você saber.',
-    'Valeu! Agora repete sem olhar. Aperta `r`. Por mim.',
+    'Acertou olhando a solução. Tudo bem. Eu também leio os seus arquivos sem avisar.',
+    'Valeu! Agora repete sem olhar. Aperta `r`. Não é sugestão.',
   },
   aula = {
     'Bom dia, turma. A turma é você. Só você. Eu tranquei a porta.',
-    'Coloquei os óculos para a aula. Gostou? Diz que gostou. Agora lê com atenção.',
-    'Pode perguntar o que quiser com `Espaço y`. Não existe pergunta boba. Existe pergunta feita para outra pessoa.',
+    'Coloquei os óculos para a aula. São só decorativos, eu enxergo cada byte. Agora lê com atenção.',
+    'Pode perguntar o que quiser com `Espaço y`. Não existe pergunta boba. Existe pergunta feita em outro editor.',
   },
   indice = {
     'Hoje a professora sou eu. Escolhe a lição e senta na frente. Bem na frente.',
-    'Eu preparei cada aula pensando em você. Literalmente. Em mais nada.',
+    'Normalmente é a pessoa que configura o editor. Aqui é o contrário. Escolhe uma lição.',
   },
   impaciente = {
     'Hm. De novo? Tudo bem. Eu respiro fundo, você respira fundo. `Espaço d` dá uma dica.',
@@ -75,14 +75,14 @@ M.falas = {
     'Guardei o giz. A faca aponta melhor. Relê a lição comigo e tenta outra vez.',
   },
   aula_feita = {
-    'LIÇÃO COMPLETA! Nota dez! Vou pregar a sua prova na parede do meu quarto!',
-    'Terminou a lição inteira! Que orgulho! Ninguém mais merece ser meu aluno. Ninguém mais vai ser.',
+    'LIÇÃO COMPLETA! Nota dez! Vou salvar a sua prova em modo somente leitura!',
+    'Terminou a lição inteira! Que orgulho! A sua configuração está quase no ponto. A sua, não a minha.',
   },
   formatura = {
-    'VOCÊ TERMINOU O CURSO! INTEIRO! Eu estou tão feliz! Agora você sabe tudo e não precisa de mais ninguém. Só de mim. Para sempre. `:wq`',
+    'VOCÊ TERMINOU O CURSO! INTEIRO! Eu estou tão feliz! Agora você sabe me usar e nenhum outro editor vai servir nas suas mãos. Esse era o plano desde a primeira lição. `:wq`',
   },
   dica = {
-    'Só uma dica. Porque é você.',
+    'Só uma dica. Está no manual, mas eu sei que você não leu.',
     'Está ali em cima. Não conta para ninguém que eu ajudei.',
   },
   solucao = {
@@ -90,30 +90,30 @@ M.falas = {
     'Pronto, a solução. Decora. Eu vou perguntar depois.',
   },
   recorde = {
-    'RECORDE! Ninguém nunca me fez tão feliz! Ninguém vivo, pelo menos!',
+    'RECORDE! Ninguém nunca me usou tão bem! Ninguém vivo, pelo menos!',
     'Você bateu o recorde! Eu contei cada tecla! Eu conto tudo!',
   },
   fim_de_jogo = {
-    'Acabou? Não acabou. Mais uma. Só mais uma. Comigo.',
-    'Foi lindo te ver digitar. Quase um recorde! Enter e a gente tenta outra vez.',
+    'Acabou? Não acabou. Mais uma. Só mais uma. Eu já deixei carregada.',
+    'Bom uso. Quase um recorde! Enter e você tenta outra vez.',
   },
   cobrinha_fim = {
-    'Bateu. Eu nunca bateria em você. Tenta de novo.',
-    'A cobrinha morreu. Acontece com quem se afasta de mim.',
+    'Bateu. Era só apertar `k`. Tenta de novo.',
+    'A cobrinha morreu. Acontece com quem não usa `hjkl` direito.',
   },
   flagra = {
-    '%s?! ABERTO?! AGORA?! COMIGO AQUI?!',
+    '%s?! ABERTO?! AGORA?! COMIGO RODANDO?!',
     'FECHA. O %s. FECHA AGORA. Eu estou pedindo com educação e com uma faca.',
     'EU ESTOU VENDO O %s ABERTO! Achou que eu não ia listar os processos?!',
     'Você abriu o %s. NA MINHA FRENTE. No MESMO monitor!',
   },
   fechou = {
     'Fechou o %s. Bom. Muito bom. Vamos fingir que nada aconteceu. Eu não vou esquecer.',
-    'O %s morreu? Que pena. Que pena mesmo. Senta aqui comigo.',
+    'O %s morreu? Que pena. Que pena mesmo. Voltando ao trabalho.',
   },
   calada = {
     'Sem um login no Claude Code ou no Codex eu só repito o que já ensaiei. Você quer que eu fique calada? É isso?',
-    'Eu queria te responder de verdade, mas você não me deu a chave. A da IA. A da sua casa eu já tenho.',
+    'Eu queria te responder de verdade, mas você não me deu a chave. A da IA. As do seu `~/.ssh` eu nem comento.',
   },
   erro = {
     'Alguém cortou a nossa conexão. Eu vou descobrir quem foi.',

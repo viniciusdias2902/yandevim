@@ -91,7 +91,7 @@ if parte == 0 then
   digitar(' d'); vim.wait(150)
   espera('Espaço d mostra a dica e não conta', lua('return P.jogo.ajuda == 1 and #P.jogo.rodada.digitadas == 0'), lua('return vim.inspect(P.jogo.rodada.digitadas)'))
   digitar(lua('return P.jogo.rodada.ex.sol'))
-  espera('ao acertar, ela fica apaixonada', vim.wait(1000, function() return lua('return P.jogo.rodada.feito and F.reagindo()') == 'amando' end, 10), tela())
+  espera('ao acertar, ela fica com os olhos de coração', vim.wait(1000, function() return lua('return P.jogo.rodada.feito and F.reagindo()') == 'amando' end, 10), tela())
   espera('com corações', ve('♥', 1500) and ve('Feito em'), tela())
   local vistos = {}
   vim.wait(1500, function() vistos[lua([[return table.concat(vim.api.nvim_buf_get_lines(P.buf.ela, 0, 22, false), '\n')]])] = true return false end, 40)
@@ -128,7 +128,7 @@ if parte == 0 then
   rq('nvim_input', ':curso 7-1<CR>'); ve('Macros'); vim.wait(100)
   digitar(lua('return P.jogo.rodada.ex.sol'))
   espera('concluir o curso é uma festa maior', ve('VOCÊ TERMINOU O CURSO') and ve('Você concluiu os 100'), tela())
-  espera('e ela fica mais feliz para sempre', lua([[return require('yandevim').estado.medida.pontos]]) >= pontos + 20 and lua([[return require('yandevim').estado.medida.humor]]) == 'feliz')
+  espera('e ela fica mais feliz de vez', lua([[return require('yandevim').estado.medida.pontos]]) >= pontos + 20 and lua([[return require('yandevim').estado.medida.humor]]) == 'feliz')
   digitar('<CR>')
   espera('depois volta ao índice', ve('100 de 100'), tela())
   -- Exercícios com arquivos
