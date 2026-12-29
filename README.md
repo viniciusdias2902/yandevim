@@ -164,6 +164,27 @@ A tecla líder é o Espaço. `Espaço ?` lista todos os atalhos.
 
 Enquanto você digita, ela fecha parênteses, colchetes, chaves, aspas e tags de HTML e JSX. Digitar o fechamento passa por cima dele, Backspace apaga o par vazio e Enter abre o par em três linhas. Nos exercícios do curso isso fica desligado, porque lá quem digita é você...
 
+## Ela lê as suas notas
+
+E você achou que o Obsidian estava a salvo... Ela abre a mesma pasta, no mesmo formato, e não muda nada nos arquivos. Dá para usar os dois enquanto ela não descobre.
+
+Os links `[[ ]]`, as tarefas, as listas e os títulos aparecem sem as marcas, menos na linha do cursor. As imagens `![[ ]]` aparecem dentro da nota no Ghostty e no kitty. No macOS não precisa instalar nada para isso. No Linux, instale o ImageMagick.
+
+| Tecla | O que faz |
+| --- | --- |
+| `Enter` | abre o link da linha. `Ctrl-o` volta |
+| `[[` | sugere as notas enquanto você digita. `![[` sugere as imagens |
+| `Espaço x` | marca ou desmarca a tarefa |
+| `Espaço n o` | abre uma nota pelo nome |
+| `Espaço n /` | busca um texto nas notas |
+| `Espaço n n` | nota nova |
+| `Espaço n b` | notas que têm link para esta |
+| `Espaço n i` | cola a imagem da área de transferência |
+| `Espaço n r` | renomeia a nota e corrige os links em todas as outras |
+| `gO` | títulos da nota |
+
+Qualquer pasta que o Obsidian já abriu é reconhecida. Fora dela, `Espaço n o` pergunta onde estão as suas notas e guarda a resposta. Não tem o gráfico, o canvas nem os plugins do Obsidian.
+
 ## Português ou inglês
 
 O editor e a Yande têm idiomas separados. Dá para deixar os menus e atalhos em inglês e continuar sendo ameaçado em português, por exemplo. Aperte `l` na homepage: ela pergunta primeiro o idioma do editor e depois o dela, que vale também para o curso e o treino. A troca é na hora e fica guardada.
@@ -186,6 +207,7 @@ Tudo fica em `~/.local/share/yandevim`, no seu computador. O que for só seu, co
 | `lua/yandevim/practice.lua` | o curso e o treino |
 | `lua/yandevim/chat.lua` | a conversa com a IA |
 | `lua/yandevim/context.lua` | o que ela sabe da configuração e do código |
+| `lua/yandevim/notes.lua`, `notes_source.lua` | as notas e as sugestões depois de `[[` |
 | `lua/yandevim/lang/` | as falas prontas, a personagem e as traduções, em um arquivo por idioma |
 | `lua/yandevim/mood.lua`, `rivals.lua` | o humor e a procura por outros editores |
 | `lua/yandevim/theme.lua` | o tema vermelho e as 16 cores do terminal |

@@ -1,7 +1,7 @@
 -- Tests Yandevim in a real Neovim, with its data in a temporary folder and a fake API.
 -- Usage: nvim --clean -l test/all.lua   (the plugins have to be installed)
 local root = vim.fs.dirname(vim.fs.dirname(vim.fs.normalize(vim.fn.fnamemodify(arg[0], ':p'))))
-local part, PARTS = tonumber(arg[1]), 7
+local part, PARTS = tonumber(arg[1]), 8
 
 -- With no argument, this process only splits the work.
 if not part then
@@ -78,7 +78,8 @@ expect('sees VS Code open on macOS', vim.deep_equal(ps('/sbin/launchd\n/Applicat
 expect('and on Linux', vim.deep_equal(ps('systemd\ncode\nzeditor\n'), { 'VS Code', 'Zed' }))
 expect('without mistaking it for others', #ps('/Applications/MaCursor.app/Contents/MacOS/MaCursor\n/Applications/Visual Studio Code.app/Contents/Frameworks/x\ncodesign\n') == 0)
 
--- She only threatens. The only files written are her own data and the only programs are curl, claude, codex, the login and ps.
+-- She only threatens. She writes her own data and, only when asked, renames notes and saves pasted images.
+-- The only programs are curl, claude, codex, the login, ps and the ones for the images of the notes.
 for name, kind in vim.fs.dir(root .. '/lua/yandevim', { depth = 2 }) do if kind == 'file' then
   local code = table.concat(vim.fn.readfile(root .. '/lua/yandevim/' .. name), '\n')
   for _, bad in ipairs { 'os%.remove', 'os%.execute', 'io%.popen', 'fs_unlink', 'fs_rmdir', 'vim%.fn%.delete', 'vim%.fs%.rm', 'vim%.fn%.system', 'vim%.cmd[^\n]*!' } do
@@ -420,6 +421,67 @@ expect('and the exercises too', t.lua([[return require('yandevim.records').cours
 t.lua([[require('yandevim.records').store('done', '1-1-3', 5) require('yandevim.mood').add(1)]])
 expect('they are copied to the new file', t.lua([[local r = require('yandevim.records') r.legacy = '' local m = require('yandevim.mood') m.legacy = '' return r.course_count() == 3 and vim.tbl_count(m.read()) == 2]]))
 expect('and the old one is left alone', vim.deep_equal(before, vim.fn.readfile(tmp .. '/old/yande.json')))
+t.close()
+end
+if part == 8 then
+-- ── Notes ───────────────────────────────────────────────────────────────────
+local vault = vim.uv.fs_realpath(tmp) .. '/vault'
+local function put(name, lines) vim.fn.mkdir(vim.fs.dirname(vault .. '/' .. name), 'p') vim.fn.writefile(lines, vault .. '/' .. name) end
+local function get(name) return table.concat(vim.fn.readfile(vault .. '/' .. name), '\n') end
+put('.obsidian/app.json', { '{}' })
+put('1 - Projetos/Curso/Curso.md', { '---', 'tipo: projeto', '---', '# Curso', '', '![[Capa do curso.png|400]]', '', '- [ ] [[01 - Início & fim]] · hoje', '- [x] [[02 - Não existe]]', '- [[01 - Início & fim|apelido]] e [[Outra#Parte dois]]', '\t- `código`', 'veja [[01 - Início & fim#Um]]' })
+put('1 - Projetos/Curso/01 - Início & fim.md', { '---', 'projeto: "[[Curso]]"', '---', '# Um', '- item' })
+put('Outra.md', { 'a', '', '# Parte dois', '[[Curso/Curso]]' })
+vim.fn.mkdir(vault .. '/Imagens')
+vim.uv.fs_copyfile(root .. '/images/terminal.png', vault .. '/Imagens/Capa do curso.png')
+local before = get('1 - Projetos/Curso/Curso.md')
+
+t = open('', nil, nil, without_rival, { vault .. '/1 - Projetos/Curso/Curso.md' }, vault)
+local name = function() return vim.fs.basename(t.lua('return vim.api.nvim_buf_get_name(0)')) end
+local function keys(k, ms) t.rq('nvim_input', k) vim.wait(ms or 200) end
+local function on(line, col) t.rq('nvim_win_set_cursor', 0, { line, col or 0 }) vim.wait(120) end
+local function text() return t.lua([[return table.concat(vim.api.nvim_buf_get_lines(0, 0, -1, false), '\n')]]) end
+expect('a note hides the marks', t.sees('01 - Início & fim · hoje') and t.sees('apelido e Outra#Parte dois') and not t.screen():find('[[01', 1, true) and not t.screen():find('[ ]', 1, true), t.screen())
+on(8)
+expect('except on the line of the cursor', t.sees('- [ ] [[01 - Início & fim]] · hoje'), t.screen())
+expect('finds the image of the note', t.lua([[return require('yandevim.notes').find('Capa do curso.png', vim.api.nvim_buf_get_name(0))]]) == vault .. '/Imagens/Capa do curso.png')
+local converted = t.lua([[return require('yandevim.notes').image(vim.api.nvim_buf_get_name(0), 'Capa do curso.png')]])
+expect('and gives it to the terminal as PNG', converted and vim.fn.readblob(converted, 0, 4) == vim.fn.readblob(root .. '/images/home.png', 0, 4), converted)
+keys('<CR>')
+expect('Enter opens the link', name() == '01 - Início & fim.md', name())
+keys('<C-o>')
+expect('and Ctrl-o comes back', name() == 'Curso.md', name())
+on(10, 45); keys('<CR>')
+expect('a link to a heading goes to it', name() == 'Outra.md' and t.lua('return vim.fn.line(".")') == 3, name())
+on(4); keys('<CR>')
+expect('a link with a folder works', name() == 'Curso.md', name())
+on(9); keys('<CR>')
+expect('a missing note opens empty and is not created', name() == '02 - Não existe.md' and vim.fn.filereadable(vault .. '/1 - Projetos/Curso/02 - Não existe.md') == 0, name())
+keys('<C-o>'); on(8); keys(' x')
+expect('Space x marks the task', text():find('- [x] [[01', 1, true), text())
+keys(' x')
+expect('and unmarks it', text() == before, text())
+on(12); keys('o- a<CR>b<CR><Tab>c<CR><CR><CR>[[iníc', 700)
+expect('lists go on by themselves and [[ suggests the notes', text():find('\n- a\n- b\n\t- c\n', 1, true) and t.sees('01 - Início & fim 1 - Projetos') , t.screen())
+keys('<Tab>', 400); keys('<Esc>')
+expect('Tab completes the link', text():match('\n([^\n]*)$') == '[[01 - Início & fim]]', text())
+keys('o[[01 - ', 600)
+expect('names with spaces still have suggestions', t.lua([[return require('blink.cmp').is_visible()]]), t.screen())
+keys('<Esc>'); t.lua([[vim.cmd('silent edit!')]]); vim.wait(100)
+on(8); keys('<CR>'); keys(' nb', 900)
+expect('Space n b lists the notes that link here', t.sees('Links para esta nota') and t.sees('apelido'), t.screen())
+keys('<Esc>'); keys('<Esc>'); keys(' no', 800)
+expect('Space n o lists the notes', t.sees('Outra.md') and not t.screen():find('app.json', 1, true), t.screen())
+keys('<Esc>'); keys('<Esc>')
+t.lua([[require('yandevim.notes').rename('Outra')]])
+expect('renaming never overwrites a note', name() == '01 - Início & fim.md' and get('Outra.md'):find('Parte dois', 1, true))
+t.lua([[require('yandevim.notes').rename('01 - Começo % 100')]]); vim.wait(200)
+expect('renaming fixes the links', name() == '01 - Começo % 100.md' and get('1 - Projetos/Curso/Curso.md') == before:gsub('Início & fim', function() return 'Começo %% 100' end):gsub('%%%%', '%%'), get('1 - Projetos/Curso/Curso.md'))
+expect('and keeps the content', get('1 - Projetos/Curso/01 - Começo % 100.md') == '---\nprojeto: "[[Curso]]"\n---\n# Um\n- item')
+expect('and the old file is gone', vim.fn.filereadable(vault .. '/1 - Projetos/Curso/01 - Início & fim.md') == 0)
+expect('the notes folder of Obsidian is found', t.lua([[return require('yandevim.notes').root()]]) == vault)
+-- E31 comes from Neovim itself, when :edit loads the Markdown settings again.
+expect('no errors with notes', vim.tbl_contains({ '', 'E31: No such mapping' }, t.lua([[return vim.v.errmsg]])), t.lua([[return vim.v.errmsg .. vim.fn.execute('messages')]]))
 t.close()
 end
 vim.fn.jobstop(server)

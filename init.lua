@@ -17,6 +17,7 @@ require('plugins.completion')
 
 require('config.lsp')
 require('config.keymaps')
+require('yandevim.notes').setup()
 
 require('yandevim').setup(require('config.yande'))
 

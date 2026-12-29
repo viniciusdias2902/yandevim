@@ -35,6 +35,15 @@ map('<leader>?', function() pick.keymaps() end, ui('List of keymaps'))
 
 map('<leader>r', function() require('config.run').file() end, ui('Run the file (Python, JavaScript, shell, Lua)'))
 
+-- Notes, in the format of Obsidian. Inside a note, Enter opens the link and Space x marks the task.
+local notes = function(name) return function() require('yandevim.notes')[name]() end end
+map('<leader>no', notes('open'), ui('Open a note'))
+map('<leader>n/', notes('search'), ui('Search the notes'))
+map('<leader>nn', notes('new'), ui('New note'))
+map('<leader>nb', notes('backlinks'), ui('Links to this note'))
+map('<leader>ni', notes('paste'), ui('Paste an image in the note'))
+map('<leader>nr', notes('rename'), ui('Rename the note and its links'))
+
 -- Code. Neovim already has K (documentation), grn (rename), gra (actions),
 -- grr (references), gri (implementations), ]d and [d (diagnostics).
 map('gd', function() pick.lsp_definitions() end, ui('Go to definition'))

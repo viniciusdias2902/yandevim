@@ -55,8 +55,26 @@ local function backspace()
   return before and inside(before, after) and '<BS><Del>' or '<BS>'
 end
 
+--- The start of a Markdown list item: indentation, bullet, number and task.
+local function item(before)
+  if vim.bo.filetype ~= 'markdown' or not before then return end
+  local indent, bullet, rest = before:match('^(%s*)([-*+]) (.*)$')
+  if bullet then
+    local task = rest:match('^%[.%] ')
+    return indent, bullet .. ' ' .. (task and '[ ] ' or ''), rest:sub(task and 5 or 1)
+  end
+  local number, mark
+  indent, number, mark, rest = before:match('^(%s*)(%d+)([.)]) (.*)$')
+  if number then return indent, tonumber(number) + 1 .. mark .. ' ', rest end
+end
+
 local function enter()
   local before, after = around()
+  local indent, bullet, text = item(before)
+  if indent then
+    if text ~= '' or after ~= '' then return '<CR>' .. bullet end
+    return indent ~= '' and '<C-d>' or '<C-o>0<C-o>"_D' -- an empty item goes back one level or ends the list
+  end
   local split = before and (inside(before, after) == 'bracket' or before:match('<%w[^<]*>$') and after:match('^</'))
   return split and '<CR><C-c>O' or '<CR>'
 end
@@ -81,3 +99,6 @@ for _, key in ipairs { '"', "'", '`' } do map(key, quote) end
 map('<BS>', backspace)
 map('<CR>', enter)
 map('>', tag)
+-- In Markdown lists, Tab and Shift-Tab change the level of the item.
+map('<Tab>', function() return item((around())) and '<C-t>' or '<Tab>' end)
+map('<S-Tab>', function() return item((around())) and '<C-d>' or '<S-Tab>' end)
