@@ -7,6 +7,7 @@ vim.g.maplocalleader = ' '
 
 require('config.options')
 require('config.autocmds')
+require('config.pasta')
 
 require('plugins.theme')
 require('plugins.snacks')

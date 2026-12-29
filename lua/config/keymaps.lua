@@ -32,6 +32,8 @@ map('<leader>sr', function() pick.resume() end, 'Reabrir a última busca')
 map('<leader>sh', function() pick.help() end, 'Buscar na ajuda')
 map('<leader>?', function() pick.keymaps() end, 'Lista de atalhos')
 
+map('<leader>r', function() require('config.rodar').arquivo() end, 'Rodar o arquivo (Python, JavaScript, shell, Lua)')
+
 -- Código. O Neovim já traz K (documentação), grn (renomear), gra (ações),
 -- grr (referências), gri (implementações), ]d e [d (avisos).
 map('gd', function() pick.lsp_definitions() end, 'Ir para a definição')

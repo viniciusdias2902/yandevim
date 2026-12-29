@@ -94,8 +94,8 @@ local porta
 local servidor = vim.fn.jobstart({ 'python3', raiz .. '/test/servidor.py', pedidos }, { on_stdout = function(_, d) porta = porta or tonumber(d[1]) end })
 vim.wait(10000, function() return porta end, 20)
 
-local function abrir(chave, colunas, linhas, preparar)
-  local id = vim.fn.jobstart({ vim.v.progpath, '--embed', '--cmd', 'lua ' .. (preparar or '') }, { rpc = true, cwd = tmp, env = {
+local function abrir(chave, colunas, linhas, preparar, args, cwd)
+  local id = vim.fn.jobstart(vim.list_extend({ vim.v.progpath, '--embed', '--cmd', 'lua ' .. (preparar or '') }, args or {}), { rpc = true, cwd = cwd or tmp, env = {
     NVIM_APPNAME = 'yandevim', XDG_STATE_HOME = tmp .. '/estado', NVIM_LOG_FILE = tmp .. '/log', ANTHROPIC_API_KEY = chave, ANTHROPIC_AUTH_TOKEN = '', PATH = tmp .. '/bin:/usr/bin:/bin:/opt/homebrew/bin',
   } })
   local t = { id = id }
@@ -291,6 +291,26 @@ if parte == 6 then
 for _, tam in ipairs { { 80, 24 }, { 60, 20 }, { 120, 28 }, { 200, 60 } } do
   t = abrir('', tam[1], tam[2], com_rival)
   espera(('cabe em %dx%d'):format(tam[1], tam[2]), t.ve('sair') and t.ve('abrir arquivo') and t.lua([[return vim.fn.line('w$') == vim.fn.line('$') and vim.fn.line('w0') == 1]]), t.tela())
+  t.fechar()
+end
+
+-- A pasta do projeto e o Espaço r, com uma home de mentira de onde o Vim é chamado.
+local casa = vim.uv.fs_realpath(tmp) .. '/casa'
+vim.fn.mkdir(casa .. '/loja/.git', 'p') vim.fn.mkdir(casa .. '/loja/src', 'p')
+vim.fn.writefile({ 'nome = input("nome? ")', 'print("oi,", nome)' }, casa .. '/loja/src/app.py')
+local em_casa = ([[vim.uv.os_homedir = function() return '%s' end]]):format(casa)
+for _, alvo in ipairs { 'loja', 'loja/src/app.py' } do
+  t = abrir('', nil, nil, sem_rival .. ' ' .. em_casa, { alvo }, casa)
+  espera(alvo .. ' leva para a pasta do projeto', t.lua('return vim.fn.getcwd()') == casa .. '/loja', t.lua('return vim.fn.getcwd()'))
+  if alvo ~= 'loja' then
+    t.rq('nvim_input', ' r')
+    espera('Espaço r roda o Python', t.ve('nome?'), t.tela())
+    vim.wait(200); t.rq('nvim_input', 'Ana<CR>')
+    espera('e o programa responde', t.ve('oi, Ana'), t.tela())
+    vim.wait(2000, function() return t.lua('return vim.api.nvim_get_mode().mode') == 'nt' end, 30)
+    t.rq('nvim_input', 'q'); vim.wait(300)
+    espera('q fecha a saída', t.lua([[return #vim.api.nvim_list_wins() == 1 and vim.fn.expand('%:t') == 'app.py']]), t.tela())
+  end
   t.fechar()
 end
 end
