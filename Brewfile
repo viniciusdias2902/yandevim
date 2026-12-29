@@ -1,4 +1,4 @@
-# Programas que esta configuração usa. Instalar: brew bundle --file ~/.config/nvim/Brewfile
+# Programas que esta configuração usa. Instalar: brew bundle --file ~/.config/yandevim/Brewfile
 
 # Busca de arquivos e de texto (snacks)
 brew "fd"

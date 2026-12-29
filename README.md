@@ -1,79 +1,140 @@
 # Yandevim
 
-Uma distribuição do Neovim com uma yandere dentro. Você instalou porque quis.
+Uma distribuição do Neovim para quem está começando. Vem pronta, com explorador de arquivos, busca, autocomplete e realce de sintaxe. É compatível com o Claude Code e com o Codex, e quem tem os dois escolhe qual usar. Tem até um curso de Vim embutido, com 21 lições, 100 exercícios e uma professora dedic
 
-A Yande mora na homepage. Ela gosta de quem usa o Vim todo dia, sente falta de quem some e não suporta outros editores: se encontrar o VS Code, o Cursor, o Zed ou qualquer outro, ela avisa o que pretende fazer com ele.
+![A homepage do Yandevim: o título, a Yande sorrindo com uma faca de cozinha na mão e o menu](imagens/casa.png)
 
-**Ela só ameaça.** O `rm -rf` da tela é um texto. Nenhuma parte do código apaga arquivos, a conversa com o Claude não tem ferramentas e `test/tudo.lua` confere isso.
+Ok, quem eu estou tentando enganar?
+
+Tem uma yandere dentro do editor. Ela tem uma faca. Ela sabe quantos dias você passou sem abrir o Vim. Eu não sei o que eu estava pensando quando criei isto e não sei o que você, que vai instalar, está pensando.
+
+Ao menos é engraçado.
+
+## Quem é ela
+
+O nome dela é Yande. Ela mora na homepage, pisca, respira e fala com você. Gosta de quem usa o Vim todo dia, sente falta de quem some e não aceita dividir você com outro editor.
+
+Se ela encontrar o VS Code, o Cursor, o Zed ou qualquer outro aberto no seu computador:
+
+![A Yande furiosa, com a faca suja, dizendo que viu o VS Code aberto. Embaixo, o texto de um comando rm -rf](imagens/furia.png)
+
+**Ela só ameaça.** O `rm -rf` é um texto na tela. Nenhuma parte do código apaga arquivos seus, a conversa com a IA não tem ferramentas e os testes conferem isso. Pode respirar. Ela está ouvindo, mas pode.
+
+## Ela dá aula
+
+`:curso` abre o [curso intensivo de Vim](https://vim.viniciusdias.tech) inteiro, com ela de professora. Tem óculos, tem giz e tem exercício de verdade, com contagem de teclas e comparação com uma solução curta.
+
+![Uma lição: o texto à esquerda, o exercício à direita e a Yande embaixo, de óculos e com um giz](imagens/aula.png)
+
+Quando você acerta, ela fica assim:
+
+![Animação da Yande pulando com olhos de coração depois de um acerto](imagens/acerto.gif)
+
+Quando você erra quatro vezes seguidas, o giz some:
+
+![A Yande sem os óculos e com a faca. Ela diz que o giz quebrou na mão dela](imagens/faca.png)
+
+Acertar traz o giz de volta. Concluir o curso a deixa feliz para sempre, o que é uma promessa e também um aviso.
+
+![O índice do curso, com as lições de sete dias e o que já foi feito](imagens/indice.png)
+
+Depois do curso, `:treino` tem golfe de teclas, jogos contra o relógio, cobrinha e a revisão dos exercícios em que você gastou mais teclas.
+
+## Ela ajuda no seu código
+
+`Espaço y` em qualquer arquivo pergunta como fazer algo ali. Ela vê o código em volta do cursor, conhece esta configuração e responde com as teclas certas, porque acertar é a forma dela de demonstrar carinho.
+
+![Um arquivo Python e, embaixo, o painel em que a Yande explica como apagar a função com dap](imagens/painel.png)
 
 ## Instalar
 
-Precisa do Neovim 0.13 e dos programas do `Brewfile`. Não mexe no seu Neovim: a configuração fica em `~/.config/yandevim`.
+Precisa do **Neovim 0.13**, do git, de um compilador C e de uma [Nerd Font](https://www.nerdfonts.com) no terminal. Não mexe no seu Neovim: fica em uma pasta separada, então dá para se arrepender.
+
+No macOS, com o Homebrew:
 
 ```sh
-ln -s "$PWD" ~/.config/yandevim
-brew bundle
-bin/yandevim
+git clone https://github.com/viniciusdias2902/yandevim ~/.config/yandevim
+brew install neovim
+brew bundle --file ~/.config/yandevim/Brewfile
+mkdir -p ~/.local/bin && ln -s ~/.config/yandevim/bin/yandevim ~/.local/bin/yandevim
+yandevim
 ```
 
-## Homepage
+No Linux, instale os programas do `Brewfile` pelo gerenciador do sistema e siga os mesmos passos. Os servidores de linguagem são opcionais. Se o comando não for encontrado, falta `~/.local/bin` no `PATH`.
 
-| Tecla | O que faz |
-| --- | --- |
-| `a` | abrir arquivo |
-| `o` | abrir pasta |
-| `r` | arquivos recentes |
-| `p` | projetos |
-| `b` | buscar texto |
-| `n` | arquivo novo |
-| `c` | conversar com ela |
-| `v` | fazer o [curso de Vim](https://vim.viniciusdias.tech), se estiver instalado em `~/.config/curso-vim` |
-| `s` | configuração |
-| `q` | sair |
+Na primeira vez, o Neovim pede para confirmar os plugins. Aceite com `a`.
 
-`j`, `k` e `Enter` também funcionam. De qualquer arquivo, `Espaço h` volta para ela e `Espaço y` faz uma pergunta.
+**Para o `vim` e o `nvim` também abrirem nela**, ponha isto no `~/.zshrc` ou no `~/.bashrc`:
 
-## Perguntar no meio do código
+```sh
+export NVIM_APPNAME=yandevim
+alias vim=nvim
+```
 
-`Espaço y` em um arquivo pergunta como fazer algo ali: "como apago esta função?", "como troco este nome em todo lugar?". A resposta aparece em um painel com o rosto dela e o cursor continua no código, para você já ir fazendo. Com uma seleção, a pergunta é sobre ela. `Esc` fecha e `Espaço Y` mostra a última resposta de novo.
+**Para desistir**, tire essas linhas e apague `~/.config/yandevim`, `~/.local/share/yandevim`, `~/.local/state/yandevim`, `~/.cache/yandevim` e `~/.local/bin/yandevim`. Ela vai entender. Não vai, mas é só isso mesmo.
 
-Ela conhece esta configuração: recebe os arquivos de `lua/config`, `lua/plugins` e `after/lsp` e a lista de atalhos que valem no momento. Se você mudar um atalho, ela fica sabendo na próxima vez que abrir.
+## Claude Code ou Codex
 
-## Conversar
+Ela usa o programa que você já tem, com o login que já existe nele e os limites do seu plano:
 
-Com o [Claude Code](https://code.claude.com) instalado e com login, ela já responde, usando os limites do seu plano. Cada pessoa usa o próprio login: o Yandevim só chama o programa `claude` e não lê nem guarda credenciais. As conversas ficam no histórico do Claude Code, como qualquer outra.
+- [Claude Code](https://code.claude.com)
+- [Codex](https://github.com/openai/codex)
 
-Sem o Claude Code, ela usa a API, cobrada na sua conta do Claude Console:
+Com os dois instalados, ela pergunta na primeira vez. Para trocar depois, aperte `i` na homepage. O Yandevim só chama o programa: não lê nem guarda credenciais. As conversas ficam no histórico dele, como qualquer outra.
+
+Sem nenhum dos dois, dá para usar a API do Claude, cobrada na sua conta do Claude Console:
 
 ```sh
 ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
 ```
 
-Sem nenhum dos dois, ela usa falas prontas. Ela fala uma vez ao abrir e sempre que você conversa. Em `lua/config/yande.lua` dá para escolher o caminho (`via`), trocar o modelo, desligar a fala de abertura e desligar a animação.
+E sem nada disso ela funciona com falas prontas. O curso, o treino e o ciúme não dependem de IA.
 
-Vão para o Claude: o que você escreve para ela, o humor, os dias e minutos de uso e os nomes dos outros editores instalados ou abertos. Quando você pergunta, vão também esta configuração e, em um arquivo, o nome dele e as 40 linhas antes e depois do cursor. Arquivos como `.env` e chaves não vão, e `ver_codigo = false` desliga o envio de código.
+**O que é enviado:** o que você escreve para ela, o humor, os dias e minutos de uso, quantos exercícios do curso você fez e os nomes dos outros editores instalados ou abertos. Quando você pergunta, vão também esta configuração, a lição ou o exercício aberto e, em um arquivo, o nome dele e as 40 linhas antes e depois do cursor. Arquivos como `.env` e chaves não vão, e `ver_codigo = false` desliga o envio de código.
 
-## Humor
+## Teclas
 
-Fica em `~/.local/share/yandevim/yande.json`, com os minutos de uso de cada dia. Dias seguidos e minutos na semana aumentam. Dias sem aparecer e outros editores instalados diminuem. Usar bastante vence até o ciúme.
+A tecla líder é o Espaço. `Espaço ?` lista todos os atalhos.
 
-Com outro editor **aberto**, ela fica furiosa na hora, onde você estiver, e só se acalma quando ele fecha. Isso não muda os pontos. Ela olha a lista de programas a cada 4 segundos (`vigiar = false` desliga) e não fecha nada.
+| Tecla | O que faz |
+| --- | --- |
+| `Espaço h` | volta para a homepage |
+| `Espaço y` | pergunta para ela |
+| `Espaço Y` | mostra a última resposta de novo |
+| `Espaço t` | treino |
+| `Espaço e` | explorador de arquivos |
+| `Espaço Espaço` | abre um arquivo pelo nome |
+| `Espaço /` | busca um texto no projeto |
+| `:curso` | curso, no índice. `:curso 4.1` vai direto para a lição |
+| `:treino` | treino |
+
+## Como manter ela feliz
+
+Dias seguidos de uso, minutos na semana e progresso no curso aumentam o humor. Dias sem aparecer e outros editores instalados diminuem. Usar bastante vence até o ciúme.
+
+Com outro editor **aberto**, ela fica furiosa na hora e só se acalma quando ele fecha. Ela olha a lista de programas a cada 4 segundos e não fecha nada.
+
+Tudo fica em `~/.local/share/yandevim`, no seu computador. Em `lua/config/yande.lua` dá para mudar o nome dela, o modelo, a fala de abertura, a animação e a vigilância.
 
 ## Onde fica cada coisa
 
 | Arquivo | O que tem |
 | --- | --- |
-| `lua/yandevim/init.lua` | a homepage e a animação |
-| `lua/yandevim/claude.lua` | a personagem e a conversa com a API |
+| `lua/yandevim/init.lua` | a homepage, o painel e a animação |
+| `lua/yandevim/pratica.lua` | o curso e o treino |
+| `lua/yandevim/claude.lua` | a personagem e a conversa com a IA |
 | `lua/yandevim/contexto.lua` | o que ela sabe da configuração e do código |
 | `lua/yandevim/falas.lua` | as falas prontas |
 | `lua/yandevim/humor.lua`, `rivais.lua` | o humor e a procura por outros editores |
 | `lua/tema.lua` | o tema vermelho |
 | `arte/desenho.mjs` | o desenho dela, que gera `lua/yandevim/arte.lua` |
+| `dados/curso.json` | as lições e os exercícios, trazidos do curso por `ferramentas/curso.lua` |
 | `lua/config`, `lua/plugins` | o resto da configuração |
 
-Testes: `nvim --clean -l test/tudo.lua`.
+Testes, com os plugins instalados: `nvim --clean -l test/tudo.lua` e `nvim --clean -l test/pratica.lua`. O segundo faz o curso inteiro sozinho em uns 20 segundos. Ela não se impressionou.
 
 ## Créditos
 
-O tema segue a ideia do [Modus Vivendi](https://protesilaos.com/emacs/modus-themes), de Protesilaos Stavrou: fundo liso e contraste de pelo menos 7:1. As cores são próprias.
+O tema segue a ideia do [Modus Vivendi](https://protesilaos.com/emacs/modus-themes), de Protesilaos Stavrou: fundo liso e contraste de pelo menos 7:1. As cores são próprias. Os jogos Andar com hjkl, Salto relativo, Mira na linha, Troca de palavra, Dentro dos pares e Cobrinha são inspirados no [vim-be-good](https://github.com/ThePrimeagen/vim-be-good), de ThePrimeagen.
+
+Licença MIT.
