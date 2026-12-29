@@ -1,14 +1,29 @@
 -- Testa o Yandevim em um Neovim de verdade, com dados em uma pasta temporária e uma API de mentira.
 -- Uso: nvim --clean -l test/tudo.lua   (os plugins precisam estar instalados)
 local raiz = vim.fs.dirname(vim.fs.dirname(vim.fs.normalize(vim.fn.fnamemodify(arg[0], ':p'))))
+local parte, PARTES = tonumber(arg[1]), 6
+
+-- Sem argumento, este processo só divide o trabalho.
+if not parte then
+  local procs, ruim = {}, false
+  for i = 1, PARTES do procs[i] = vim.system({ 'sh', '-c', 'ulimit -t 60; exec "$0" "$@"', vim.v.progpath, '--clean', '-l', arg[0], tostring(i) }, { text = true }) end
+  for _, p in ipairs(procs) do local r = p:wait(58000); io.write(r.stdout, r.stderr); ruim = ruim or r.code ~= 0 end
+  io.write(ruim and '✗ há falhas\n' or '✓ tudo certo\n')
+  io.stdout:flush() os.exit(ruim and 1 or 0)
+end
 local n, falhas, tmp = 0, 0, vim.fn.tempname()
 vim.fn.mkdir(tmp, 'p')
+local ultima = 'o começo'
+-- Um Neovim parado em um aviso não responde mais: melhor dizer onde do que esperar para sempre.
+vim.uv.new_timer():start(50000, 0, function() io.write(('✗ parte %d parou depois de "%s"\n'):format(parte, ultima)) io.stdout:flush() os.exit(1) end)
 local function espera(nome, ok, extra)
   n = n + 1
+  ultima = nome
   if not ok then falhas = falhas + 1; io.write('✗ ', nome, extra and '\n' .. extra or '', '\n') end
 end
 package.path = raiz .. '/lua/?.lua;' .. raiz .. '/lua/?/init.lua;' .. package.path
 
+if parte == 1 then
 -- ── Sem tela ────────────────────────────────────────────────────────────────
 local humor, arte, cores = require('yandevim.humor'), require('yandevim.arte'), require('tema').cores
 local agora = os.time { year = 2026, month = 12, day = 29, hour = 10 }
@@ -21,9 +36,10 @@ espera('usar sempre deixa feliz', m.seguidos == 4 and m.semana == 120 and m.humo
 espera('usar bastante vence até o ciúme', humor.medir(dias { ['28'] = 90, ['27'] = 90, ['26'] = 90, ['25'] = 60 }, 1, agora).humor == 'feliz')
 m = humor.medir(dias { ['24'] = 60 }, 0, agora)
 espera('sumir tem preço', m.ausente == 4 and m.seguidos == 1 and m.humor == 'furiosa', vim.inspect(m))
+espera('concluir o curso deixa ela feliz', humor.medir({}, 0, agora, 1).humor == 'feliz' and humor.medir({}, 0, agora, 0.99).humor ~= 'feliz')
 espera('hoje não conta como ausência', humor.medir(dias { ['28'] = 1 }, 0, agora).ausente == 0)
 
-for _, h in ipairs { 'feliz', 'desconfiada', 'furiosa' } do
+for _, h in ipairs { 'feliz', 'desconfiada', 'furiosa', 'amando', 'prof_feliz', 'prof_desconfiada', 'prof_furiosa', 'prof_amando' } do
   for i = 0, 7 do
     local nome = ('%s%d%d%d'):format(h, math.floor(i / 4), math.floor(i / 2) % 2, i % 2)
     local certo = arte[nome] and #arte[nome] == arte.linhas
@@ -60,6 +76,8 @@ for nome in vim.fs.dir(raiz .. '/lua/yandevim') do
   end
 end
 
+end
+
 -- ── Na tela ─────────────────────────────────────────────────────────────────
 local pedidos = tmp .. '/pedidos'
 local porta
@@ -90,13 +108,16 @@ local prepara = ([[package.preload['yandevim.rivais'] = function() return { proc
     local r = antes(nome)
     if novo and nome == 'yandevim.humor' then r.caminho = '%s/yande' .. #RIVAIS .. '.json' end
     if novo and nome == 'blink.cmp.fuzzy.download' then r.ensure_downloaded = function(cb) cb(nil, 'lua') end end
-    if novo and nome == 'yandevim.claude' then r.url = 'http://127.0.0.1:%d/v1/messages' end
+    if novo and nome == 'yandevim.claude' then r.url, r.caminho = 'http://127.0.0.1:%d/v1/messages', '%s/escolha.json' end
+    if novo and nome == 'yandevim.recordes' then r.caminho, r.curso = '%s/pratica.json', '' end
     return r
-  end]]):format(tmp, porta):gsub('\n%s*', ' ')
+  end]]):format(tmp, porta, tmp, tmp):gsub('\n%s*', ' ')
 local com_rival = "RIVAIS = { { nome = 'VS Code', caminho = '/Applications/Visual Studio Code.app' } } " .. prepara
 local sem_rival = 'RIVAIS = {} ' .. prepara
 
-local t = abrir('', nil, nil, com_rival)
+local t
+if parte == 2 then
+t = abrir('', nil, nil, com_rival)
 espera('a homepage abre', t.ve('██╗   ██╗ █████╗') and t.ve('abrir pasta'), t.tela())
 espera('ela ameaça o VS Code', t.ve('rm -rf "/Applications/Visual Studio Code.app"') and t.ve('furiosa'), t.tela())
 espera('o tema é o vermelho', t.lua('return vim.g.colors_name') == 'yandere')
@@ -109,7 +130,7 @@ t.rq('nvim_input', '2j'); vim.wait(100)
 espera('j anda pelo menu', t.lua('return vim.fn.line(".")') == linha + 2)
 t.rq('nvim_input', 'gg'); vim.wait(100); t.rq('nvim_input', 'c'); vim.wait(300)
 t.rq('nvim_input', 'oi<CR>')
-espera('sem chave ela reclama', vim.wait(5000, function() local s = t.tela() return s:find('ensaiei') or s:find('Claude') end, 40) and t.ve('você: oi'), t.tela())
+espera('sem chave ela reclama', vim.wait(5000, function() local s = t.tela() return s:find('ensaiei') or s:find('IA') or s:find('Claude') end, 40) and t.ve('você: oi'), t.tela())
 t.lua([[ABERTOS = { 'VS Code' }]])
 espera('ela flagra o VS Code aberto', vim.wait(9000, function() return t.lua([[local y = require('yandevim') return #y.abertos == 1 and y.estado.fala:find('VS Code') ~= nil and y.estado.voce == nil]]) end, 50) and t.ve('furiosa'), t.tela())
 t.lua([[ABERTOS = {} require('yandevim').olhar()]])
@@ -135,6 +156,8 @@ t = abrir('', nil, nil, "ABERTOS = { 'VS Code' } " .. com_rival)
 espera('já abre furiosa se ele estiver aberto', vim.wait(5000, function() return t.lua([[local y = require('yandevim') return #y.abertos == 1 and y.estado.fala:find('VS Code') ~= nil]]) end, 40) and t.ve('furiosa'), t.tela())
 t.fechar()
 
+end
+if parte == 3 then
 -- Perguntas no meio do código
 t = abrir('chave-de-teste', nil, nil, sem_rival)
 vim.wait(8000, function() return t.ve('Até o coração parou.', 50) and not t.lua([[return require('yandevim.claude').ocupada]]) end, 40)
@@ -169,7 +192,8 @@ local p3 = pergunta(' y', 'e aqui?')
 espera('um .env nunca vai', p3:find('e aqui?', 1, true) and not p3:find('abc123', 1, true), p3)
 espera('sem erros nas perguntas', t.lua([[return vim.v.errmsg]]) == '', t.lua([[return vim.fn.execute('messages')]]))
 t.fechar()
-vim.fn.delete(pedidos)
+end
+if parte == 4 then
 
 t = abrir('chave-de-teste', nil, nil, sem_rival)
 espera('com chave ela fala ao abrir', t.ve('Até o coração parou.'), t.tela())
@@ -190,6 +214,8 @@ t.rq('nvim_input', 'c'); vim.wait(300); t.rq('nvim_input', 'erro<CR>')
 espera('um erro da API aparece', t.ve('invalid x-api-key') and t.ve('conexão'), t.tela())
 t.fechar()
 
+end
+if parte == 5 then
 -- Com o Claude Code instalado, ela usa o plano. Este `claude` é de mentira.
 vim.fn.mkdir(tmp .. '/bin')
 vim.fn.writefile({ '#!/bin/sh', 'd=' .. vim.fn.shellescape(tmp), 'm=$(cat)', '{ echo "chave=[$ANTHROPIC_API_KEY]"; for a in "$@"; do echo "$a" | tr "\\n" " "; echo; done; echo "msg=$m"; echo ---; } >> "$d/claude.txt"',
@@ -199,7 +225,7 @@ vim.fn.writefile({ '#!/bin/sh', 'd=' .. vim.fn.shellescape(tmp), 'm=$(cat)', '{ 
   [[echo '{"type":"stream_event","event":{"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"Pelo plano, meu bem."}}}']],
   [[echo '{"type":"result","is_error":false,"result":"Pelo plano, meu bem."}']] }, tmp .. '/bin/claude')
 vim.uv.fs_chmod(tmp .. '/bin/claude', 493)
-local antes = #vim.fn.readfile(pedidos)
+local antes = 0
 t = abrir('chave-de-teste', nil, nil, sem_rival)
 espera('com o Claude Code ela fala pelo plano', t.ve('Pelo plano, meu bem.'), t.tela())
 vim.wait(5000, function() return not t.lua([[return require('yandevim.claude').ocupada]]) end, 40)
@@ -215,16 +241,49 @@ espera('sem a chave, sem ferramentas e sem configurações', usos[2] and usos[2]
 espera('a conversa continua', usos[2] and usos[1]:match('%-%-session%-id%s+(%S+)') == usos[2]:match('%-%-resume%s+(%S+)') and usos[2]:match('%-%-resume%s+(%S+)') ~= nil, vim.inspect(usos))
 vim.wait(5000, function() return not t.lua([[return require('yandevim.claude').ocupada]]) end, 40)
 t.rq('nvim_input', 'c'); vim.wait(300); t.rq('nvim_input', 'deslogar<CR>')
-espera('sem login ela reclama', vim.wait(5000, function() local s = t.tela() return s:find('ensaiei') or s:find('Claude') end, 40), t.tela())
-espera('e a API não é usada', #vim.fn.readfile(pedidos) == antes)
+espera('sem login ela reclama', vim.wait(5000, function() local s = t.tela() return s:find('ensaiei') or s:find('IA') or s:find('Claude') end, 40), t.tela())
+espera('e a API não é usada', vim.fn.filereadable(pedidos) == antes)
 t.fechar()
-vim.fn.writefile({ '#!/bin/sh', 'exit 1' }, tmp .. '/bin/claude')
+
+-- Com os dois programas, ela pergunta qual usar. Este `codex` também é de mentira.
+vim.fn.writefile({ '#!/bin/sh', 'd=' .. vim.fn.shellescape(tmp), 'm=$(cat)', '{ for a in "$@"; do echo "$a" | tr "\\n" " "; echo; done; echo "msg=$m"; echo ---; } >> "$d/codex.txt"',
+  'case "$m" in *deslogar*) echo \'{"type":"turn.failed","error":{"message":"unexpected status 401 Unauthorized"}}\'; exit 1;; esac',
+  [[echo '{"type":"thread.started","thread_id":"conversa-1"}']], [[echo '{"type":"turn.started"}']],
+  [[echo '{"type":"item.completed","item":{"id":"item_0","type":"reasoning","text":"hm"}}']],
+  [[echo '{"type":"item.completed","item":{"id":"item_1","type":"agent_message","text":"Pelo Codex, meu bem."}}']],
+  [[echo '{"type":"turn.completed","usage":{"input_tokens":1,"output_tokens":1}}']] }, tmp .. '/bin/codex')
+vim.uv.fs_chmod(tmp .. '/bin/codex', 493)
+t = abrir('', nil, nil, sem_rival)
+espera('com os dois, ela pergunta qual usar', t.ve('Quem fala por') and t.ve('Codex') and t.ve('Claude Code'), t.tela())
+vim.wait(300); t.rq('nvim_input', 'Codex'); vim.wait(400); t.rq('nvim_input', '<CR>')
+espera('e fala pelo escolhido', t.ve('Pelo Codex, meu bem.'), t.tela())
+vim.wait(5000, function() return not t.lua([[return require('yandevim.claude').ocupada]]) end, 40)
+t.rq('nvim_input', 'c'); vim.wait(300); t.rq('nvim_input', 'oi de novo<CR>')
+local cx
+vim.wait(8000, function()
+  local texto = table.concat(vim.fn.readfile(tmp .. '/codex.txt'), '\n') .. '\n'
+  cx = vim.split(texto, '\n---\n', { plain = true, trimempty = true })
+  return select(2, texto:gsub('\n%-%-%-\n', '')) == 2
+end, 40)
+espera('o Codex vai sem terminal, só leitura e continua a conversa', cx[2] and cx[1]:find('read-only', 1, true) and cx[1]:find('features.shell_tool=false', 1, true) and cx[1]:find('developer_instructions="Você é Yande', 1, true)
+  and not cx[1]:find('resume', 1, true) and cx[2]:find('resume \nconversa-1 \n- \n', 1, true) and vim.endswith(cx[2], 'oi de novo'), vim.inspect(cx))
+vim.wait(5000, function() return not t.lua([[return require('yandevim.claude').ocupada]]) end, 40)
+t.rq('nvim_input', 'c'); vim.wait(300); t.rq('nvim_input', 'deslogar<CR>'); vim.wait(800)
+espera('sem login no Codex ela usa as falas prontas', t.lua([[local y = require('yandevim') for i = 1, 40 do if vim.tbl_contains({ require('yandevim.falas').de('calada') }, y.estado.fala) then return true end end return false]]), t.tela())
+espera('sem erros com os dois', t.lua([[return vim.v.errmsg]]) == '', t.lua([[return vim.fn.execute('messages')]]))
+t.fechar()
+t = abrir('', nil, nil, sem_rival)
+espera('a escolha fica guardada', t.ve('Pelo Codex, meu bem.') and not t.tela():find('Quem fala por', 1, true), t.tela())
+t.fechar()
+end
+if parte == 6 then
 
 for _, tam in ipairs { { 80, 24 }, { 60, 20 }, { 120, 28 }, { 200, 60 } } do
   t = abrir('', tam[1], tam[2], com_rival)
   espera(('cabe em %dx%d'):format(tam[1], tam[2]), t.ve('sair') and t.ve('abrir arquivo') and t.lua([[return vim.fn.line('w$') == vim.fn.line('$') and vim.fn.line('w0') == 1]]), t.tela())
   t.fechar()
 end
+end
 vim.fn.jobstop(servidor)
-io.write(falhas == 0 and ('✓ %d conferências\n'):format(n) or ('%d falhas em %d\n'):format(falhas, n))
+io.write(('parte %d: %d conferências, %d falhas\n'):format(parte, n, falhas))
 io.stdout:flush() os.exit(falhas == 0 and 0 or 1)
