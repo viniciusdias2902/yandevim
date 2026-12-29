@@ -1,6 +1,6 @@
 --- A homepage: o título, a Yande, o que ela diz e os atalhos.
 local arte, claude, falas = require('yandevim.arte'), require('yandevim.claude'), require('yandevim.falas')
-local humor, rivais = require('yandevim.humor'), require('yandevim.rivais')
+local humor, rivais, contexto = require('yandevim.humor'), require('yandevim.rivais'), require('yandevim.contexto')
 local api = vim.api
 local ns = api.nvim_create_namespace('yandevim')
 local M = { opcoes = {}, buf = nil, abertos = {} }
@@ -57,6 +57,7 @@ M.menu = {
 
 -- ── Animação ────────────────────────────────────────────────────────────────
 
+local foco, guardado = true, nil
 local PASSO = 80 -- ms entre um quadro e outro
 local anima = { t = 0, pisca_em = 2500, brilho_em = 5000, texto = nil, visto = 0 }
 
@@ -82,12 +83,14 @@ end
 
 --- O que já apareceu da fala. Ela "digita" o texto.
 local function dito()
+  if M.estado.fala == '...' then return ('.'):rep(1 + math.floor(anima.t / 320) % 3) end
   return M.opcoes.animar and vim.fn.strcharpart(M.estado.fala, 0, anima.visto) or M.estado.fala
 end
 
 function M.passo()
-  if not (M.buf and api.nvim_buf_is_valid(M.buf)) then return M.parar() end
-  if vim.fn.bufwinid(M.buf) == -1 then return end
+  local casa = M.buf and api.nvim_buf_is_valid(M.buf)
+  if not casa and not M.painel then return M.parar() end
+  if not M.painel and vim.fn.bufwinid(M.buf) == -1 then return end
   anima.t = anima.t + PASSO
   local fala = M.estado.fala
   -- Uma fala que só cresceu, como a da API, continua de onde estava.
@@ -98,8 +101,8 @@ function M.passo()
   anima.visto = math.min(anima.visto + 3, vim.fn.strchars(fala))
   if anima.t >= anima.pisca_em + 2 * PASSO then anima.pisca_em = anima.t + math.random(2200, 5500) end
   if anima.t >= anima.brilho_em + 14 * PASSO then anima.brilho_em = anima.t + math.random(5000, 9000) end
-  local agora = quadro() .. anima.visto .. fala .. tostring(brilho())
-  if agora ~= anima.antes then anima.antes = agora; M.desenhar() end
+  local agora = quadro() .. dito() .. tostring(brilho())
+  if agora ~= anima.antes or M.painel and M.painel.altura < M.painel.alvo then anima.antes = agora; M.desenhar() end
 end
 
 function M.parar() if anima.relogio then anima.relogio:stop() end end
@@ -128,8 +131,11 @@ end
 --- Quebra um texto em linhas de até `largura` colunas.
 local function quebrar(texto, largura)
   local out = {}
+  local codigo = false
   for _, par in ipairs(vim.split(texto, '\n', { plain = true })) do
     local linha = ''
+    if par:match('^%s*```') then codigo, par = not codigo, ''
+    elseif codigo then out[#out + 1] = '`' .. vim.fn.strcharpart(par, 0, largura) .. '`'; par = '' end
     for palavra in par:gmatch('%S+') do
       while vim.fn.strdisplaywidth(palavra) > largura do
         if linha ~= '' then out[#out + 1] = linha; linha = '' end
@@ -142,6 +148,36 @@ local function quebrar(texto, largura)
     if linha ~= '' then out[#out + 1] = linha end
   end
   return out
+end
+
+--- Separa o que está entre crases, que são teclas e código, do resto da fala.
+local function partes(linha)
+  local out = {}
+  for normal, tecla in (linha .. '``'):gmatch('([^`]*)`([^`]*)`') do
+    if normal ~= '' then out[#out + 1] = { normal, 'YandeFala' } end
+    if tecla ~= '' then out[#out + 1] = { tecla, 'YandeCodigo' } end
+  end
+  return out
+end
+
+--- Escreve linhas de { { texto, estilo }... } em um buffer.
+local function escrever(buf, linhas, topo)
+  local texto, marcas = {}, {}
+  for _ = 1, topo do texto[#texto + 1] = '' end
+  for _, linha in ipairs(linhas) do
+    local s = ''
+    for _, p in ipairs(linha) do
+      if p[2] then marcas[#marcas + 1] = { #texto, #s, #s + #p[1], p[2] } end
+      if p.item then M.itens[p.item] = { #texto + 1, #s } end
+      s = s .. p[1]
+    end
+    texto[#texto + 1] = s
+  end
+  vim.bo[buf].modifiable = true
+  api.nvim_buf_set_lines(buf, 0, -1, false, texto)
+  vim.bo[buf].modifiable, vim.bo[buf].modified = false, false
+  api.nvim_buf_clear_namespace(buf, ns, 0, -1)
+  for _, m in ipairs(marcas) do api.nvim_buf_set_extmark(buf, ns, m[1], m[2], { end_col = m[3], hl_group = m[4] }) end
 end
 
 --- O humor, a fala e o menu, como linhas de { { texto, estilo }... }. `espaco` é quantas linhas cabem.
@@ -158,7 +194,7 @@ local function coluna(largura, espaco)
   local livre = math.max(1, espaco - #linhas - #menu - 1)
   local fala = {}
   if e.voce then for i, l in ipairs(quebrar('você: ' .. e.voce, largura)) do if i <= 2 then fala[#fala + 1] = { { l, 'YandeVoce' } } end end end
-  for _, l in ipairs(quebrar(dito(), largura)) do fala[#fala + 1] = { { l, 'YandeFala' } } end
+  for _, l in ipairs(quebrar(dito(), largura)) do fala[#fala + 1] = partes(l) end
   if e.ameaca then
     fala[#fala + 1] = {}
     for _, l in ipairs(quebrar(e.ameaca, largura - 2)) do fala[#fala + 1] = { { ' ' .. l .. ' ', 'YandeAmeaca' } } end
@@ -170,7 +206,83 @@ local function coluna(largura, espaco)
   return vim.list_extend(linhas, menu)
 end
 
+-- ── Painel ──────────────────────────────────────────────────────────────────
+-- O rosto dela e a resposta, por cima do código. O cursor continua no arquivo.
+
+local ROSTO = { linhas = { 4, 17 }, colunas = { 8, 37 } } -- o pedaço do desenho que aparece
+ROSTO.largura, ROSTO.altura = ROSTO.colunas[2] - ROSTO.colunas[1] + 1, ROSTO.linhas[2] - ROSTO.linhas[1] + 1
+
+--- Uma linha do desenho, só entre as colunas do rosto.
+local function recorte(linha)
+  local out, c = {}, 0
+  for _, p in ipairs(linha) do
+    local n = vim.fn.strchars(p[1])
+    local a, b = math.max(ROSTO.colunas[1], c + 1), math.min(ROSTO.colunas[2], c + n)
+    if a <= b then out[#out + 1] = { vim.fn.strcharpart(p[1], a - c - 1, b - a + 1), p[2] and 'Yande_' .. p[2]:gsub(' ', '_') } end
+    c = c + n
+  end
+  return out
+end
+
+local function desenhar_painel()
+  local p = M.painel
+  if not p then return end
+  if not api.nvim_win_is_valid(p.win) then M.painel = nil return end
+  local com_rosto = vim.o.columns >= 80 and vim.o.lines >= ROSTO.altura + 8
+  local largura = math.min(62, vim.o.columns - 6 - (com_rosto and ROSTO.largura + 2 or 0))
+  local direita = {}
+  if M.estado.voce then for i, l in ipairs(quebrar('você: ' .. M.estado.voce, largura)) do if i <= 2 then direita[i] = { { l, 'YandeVoce' } } end end end
+  direita[#direita + 1] = {}
+  for _, l in ipairs(quebrar(dito(), largura)) do direita[#direita + 1] = partes(l) end
+  local cabe = vim.o.lines - 6
+  if #direita > cabe then direita = vim.list_slice(direita, #direita - cabe + 1) end
+  p.alvo = math.max(p.alvo, com_rosto and ROSTO.altura or 3, #direita)
+  p.altura = M.opcoes.animar and foco and math.min(p.alvo, p.altura + 3) or p.alvo -- ela sobe aos poucos
+  local linhas, figura = {}, arte[quadro()]
+  for i = 1, p.alvo do
+    local linha = { { ' ' } }
+    if com_rosto then
+      local r = figura[ROSTO.linhas[1] + i - 1]
+      if r and i <= ROSTO.altura then vim.list_extend(linha, recorte(r)) else linha[2] = { (' '):rep(ROSTO.largura) } end
+      linha[#linha + 1] = { '  ' }
+    end
+    linhas[i] = vim.list_extend(linha, direita[i] or {})
+  end
+  escrever(p.buf, linhas, 0)
+  api.nvim_win_set_config(p.win, {
+    relative = 'editor', anchor = p.em_cima and 'NE' or 'SE', row = p.em_cima and 0 or vim.o.lines - vim.o.cmdheight - 1, col = vim.o.columns,
+    width = largura + 2 + (com_rosto and ROSTO.largura + 2 or 0), height = p.altura,
+  })
+end
+
+--- Abre o painel na metade da tela em que o cursor não está.
+local function abrir_painel()
+  local em_cima = api.nvim_win_get_position(0)[1] + vim.fn.winline() > vim.o.lines / 2
+  if M.painel and api.nvim_win_is_valid(M.painel.win) then M.painel.em_cima = em_cima
+  else
+    local buf = api.nvim_create_buf(false, true)
+    vim.bo[buf].bufhidden, vim.bo[buf].filetype = 'wipe', 'yandevim-painel'
+    local win = api.nvim_open_win(buf, false, {
+      relative = 'editor', row = 0, col = 0, width = 1, height = 1, style = 'minimal', focusable = false, zindex = 45, noautocmd = true, border = 'single',
+      title = ' ' .. M.opcoes.nome .. ' ', footer = ' Esc fecha · Espaço y pergunta de novo ', footer_pos = 'right',
+    })
+    vim.wo[win].wrap, vim.wo[win].winhighlight = false, 'NormalFloat:Normal,FloatBorder:YandeBorda,FloatTitle:YandeNome,FloatFooter:YandeDim'
+    M.painel = { buf = buf, win = win, em_cima = em_cima, altura = 1, alvo = 1 }
+  end
+  desenhar_painel()
+  M.animar()
+end
+
+function M.fechar()
+  local p = M.painel
+  M.painel = nil
+  if p and api.nvim_win_is_valid(p.win) then api.nvim_win_close(p.win, true) end
+end
+
+-- ── Homepage ────────────────────────────────────────────────────────────────
+
 function M.desenhar()
+  desenhar_painel()
   local buf = M.buf
   if not buf or not api.nvim_buf_is_valid(buf) then return end
   local win = vim.fn.bufwinid(buf)
@@ -202,23 +314,8 @@ function M.desenhar()
     linhas[#linhas + 1] = vim.list_extend(linha, direita[i] or {})
   end
   local topo = math.max(0, math.floor((H - #linhas) / 2))
-  local texto, marcas = {}, {}
   M.itens = {}
-  for _ = 1, topo do texto[#texto + 1] = '' end
-  for _, linha in ipairs(linhas) do
-    local s = ''
-    for _, p in ipairs(linha) do
-      if p[2] then marcas[#marcas + 1] = { #texto, #s, #s + #p[1], p[2] } end
-      if p.item then M.itens[p.item] = { #texto + 1, #s } end
-      s = s .. p[1]
-    end
-    texto[#texto + 1] = s
-  end
-  vim.bo[buf].modifiable = true
-  api.nvim_buf_set_lines(buf, 0, -1, false, texto)
-  vim.bo[buf].modifiable, vim.bo[buf].modified = false, false
-  api.nvim_buf_clear_namespace(buf, ns, 0, -1)
-  for _, m in ipairs(marcas) do api.nvim_buf_set_extmark(buf, ns, m[1], m[2], { end_col = m[3], hl_group = m[4] }) end
+  escrever(buf, linhas, topo)
   M.ir(M.item or 1)
 end
 
@@ -231,36 +328,51 @@ end
 
 -- ── Conversa ────────────────────────────────────────────────────────────────
 
-local function perguntar(texto, ao_errar)
+local novo_estado
+
+local function perguntar(texto, ao_errar, pergunta)
   -- Vai junto da mensagem porque a persona não pode mudar no meio da conversa.
   if #M.abertos > 0 then texto = texto .. '\n\n(aberto agora mesmo no computador: ' .. table.concat(M.abertos, ', ') .. '. Você está furiosa com isso)' end
-  claude.falar(M.opcoes, M.estado.persona, texto, function(parcial)
+  local o = M.opcoes
+  if pergunta then
+    -- A configuração vai uma vez só: a conversa lembra.
+    if not M.estado.conhece then texto = contexto.configuracao() .. '\n\n' .. texto end
+    o = vim.tbl_extend('force', o, { esforco = 'medium' })
+  end
+  claude.falar(o, M.estado.persona, texto, function(parcial)
     if parcial ~= '' then M.estado.fala = parcial; M.desenhar() end
   end, function(resposta, erro)
+    if resposta and pergunta then M.estado.conhece = true end
     M.estado.fala = resposta or ao_errar(erro)
     M.desenhar()
   end)
 end
 
 function M.conversar()
-  if not (M.buf and vim.fn.bufwinid(M.buf) ~= -1) then M.abrir(true) end
   if claude.ocupada then return vim.notify('Espera. Ela ainda está falando.') end
-  vim.ui.input({ prompt = 'Falar com ' .. M.opcoes.nome }, function(texto)
+  M.estado = M.estado or novo_estado()
+  -- Na homepage ela responde ali mesmo. Em um arquivo, no painel, e vê o código em volta do cursor.
+  local em_casa = api.nvim_get_current_buf() == M.buf
+  local codigo = not em_casa and M.opcoes.ver_codigo and contexto.codigo() or nil
+  vim.ui.input({ prompt = em_casa and 'Falar com ' .. M.opcoes.nome or 'Como eu faço para...' }, function(texto)
     texto = vim.trim(texto or '')
     if texto == '' or claude.ocupada then return end
     M.estado.voce, M.estado.fala, M.estado.ameaca = texto, '...', nil
-    M.desenhar()
-    perguntar(texto, function(erro)
+    if em_casa then M.desenhar() else abrir_painel() end
+    perguntar(codigo and texto .. '\n\n' .. codigo or texto, function(erro)
       if erro == 'sem credencial' then return falas.de('calada') end
       vim.notify('Claude: ' .. erro, vim.log.levels.WARN)
       return falas.de('erro')
-    end)
+    end, true)
   end)
 end
 
--- ── Vigia ───────────────────────────────────────────────────────────────────
+--- Mostra de novo a última resposta, em cima do código.
+function M.rever()
+  if M.estado and api.nvim_get_current_buf() ~= M.buf then abrir_painel() end
+end
 
-local foco, guardado = true, nil
+-- ── Vigia ───────────────────────────────────────────────────────────────────
 
 local function avisar(texto, nivel)
   if not foco then guardado = { texto, nivel } return end -- espera você voltar para ver
@@ -308,7 +420,7 @@ end
 
 -- ── Início ──────────────────────────────────────────────────────────────────
 
-local function novo_estado()
+function novo_estado()
   local r = rivais.procurar()
   local m = humor.medir(humor.ler(), #r)
   local e = { medida = m, rivais = r, fala = falas.abertura(m, r), persona = claude.persona(M.opcoes, m, r) }
@@ -351,19 +463,20 @@ function M.abrir(calada)
 end
 
 function M.setup(opcoes)
-  M.opcoes = vim.tbl_extend('force', { nome = 'Yande', modelo = 'claude-opus-5-6', fala_ao_abrir = true, animar = true, vigiar = true, via = 'auto' }, opcoes or {})
+  M.opcoes = vim.tbl_extend('force', { nome = 'Yande', modelo = 'claude-opus-5-6', fala_ao_abrir = true, animar = true, vigiar = true, via = 'auto', ver_codigo = true }, opcoes or {})
   cores()
   api.nvim_create_autocmd('ColorScheme', { callback = cores })
   math.randomseed(vim.uv.hrtime() % 2 ^ 31)
   api.nvim_create_user_command('Yandevim', function() M.abrir() end, { desc = 'Abre a homepage' })
   vim.keymap.set('n', '<leader>h', M.abrir, { desc = 'Homepage' })
-  vim.keymap.set('n', '<leader>y', M.conversar, { desc = 'Falar com ela' })
+  vim.keymap.set({ 'n', 'x' }, '<leader>y', M.conversar, { desc = 'Perguntar para ela' })
+  vim.keymap.set('n', '<leader>Y', M.rever, { desc = 'Ver a última resposta dela' })
   local grupo = api.nvim_create_augroup('yandevim', {})
   -- Sem ninguém olhando, ela para.
   api.nvim_create_autocmd('FocusLost', { group = grupo, callback = function() foco = false; M.parar() end })
   api.nvim_create_autocmd('FocusGained', { group = grupo, callback = function()
     foco = true
-    if M.buf and api.nvim_buf_is_valid(M.buf) then M.animar() end
+    if M.painel or M.buf and api.nvim_buf_is_valid(M.buf) then M.animar() end
     if guardado then local g = guardado; guardado = nil; avisar(g[1], g[2]) end
   end })
   local entrada = false

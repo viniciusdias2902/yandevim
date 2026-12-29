@@ -10,6 +10,9 @@ return {
   modelo = 'claude-opus-5-6',
   -- Com false, ela só usa o Claude quando você puxa conversa. Ao abrir, valem as falas prontas.
   fala_ao_abrir = true,
+  -- Nas perguntas feitas em um arquivo, enviar as 40 linhas antes e depois do cursor.
+  -- Arquivos como .env e chaves nunca vão.
+  ver_codigo = true,
   -- Piscar, respirar e mexer a boca.
   animar = true,
   -- Perceber quando outro editor está aberto. Ela olha a lista de programas a cada 4 segundos.

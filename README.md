@@ -31,7 +31,13 @@ bin/yandevim
 | `s` | configuração |
 | `q` | sair |
 
-`j`, `k` e `Enter` também funcionam. De qualquer arquivo, `Espaço h` volta para ela e `Espaço y` puxa conversa.
+`j`, `k` e `Enter` também funcionam. De qualquer arquivo, `Espaço h` volta para ela e `Espaço y` faz uma pergunta.
+
+## Perguntar no meio do código
+
+`Espaço y` em um arquivo pergunta como fazer algo ali: "como apago esta função?", "como troco este nome em todo lugar?". A resposta aparece em um painel com o rosto dela e o cursor continua no código, para você já ir fazendo. Com uma seleção, a pergunta é sobre ela. `Esc` fecha e `Espaço Y` mostra a última resposta de novo.
+
+Ela conhece esta configuração: recebe os arquivos de `lua/config`, `lua/plugins` e `after/lsp` e a lista de atalhos que valem no momento. Se você mudar um atalho, ela fica sabendo na próxima vez que abrir.
 
 ## Conversar
 
@@ -45,7 +51,7 @@ ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.co
 
 Sem nenhum dos dois, ela usa falas prontas. Ela fala uma vez ao abrir e sempre que você conversa. Em `lua/config/yande.lua` dá para escolher o caminho (`via`), trocar o modelo, desligar a fala de abertura e desligar a animação.
 
-Vão para o Claude: o que você escreve para ela, o humor, os dias e minutos de uso e os nomes dos outros editores instalados ou abertos. Nomes de arquivos, projetos e código não vão.
+Vão para o Claude: o que você escreve para ela, o humor, os dias e minutos de uso e os nomes dos outros editores instalados ou abertos. Quando você pergunta, vão também esta configuração e, em um arquivo, o nome dele e as 40 linhas antes e depois do cursor. Arquivos como `.env` e chaves não vão, e `ver_codigo = false` desliga o envio de código.
 
 ## Humor
 
@@ -59,6 +65,7 @@ Com outro editor **aberto**, ela fica furiosa na hora, onde você estiver, e só
 | --- | --- |
 | `lua/yandevim/init.lua` | a homepage e a animação |
 | `lua/yandevim/claude.lua` | a personagem e a conversa com a API |
+| `lua/yandevim/contexto.lua` | o que ela sabe da configuração e do código |
 | `lua/yandevim/falas.lua` | as falas prontas |
 | `lua/yandevim/humor.lua`, `rivais.lua` | o humor e a procura por outros editores |
 | `lua/tema.lua` | o tema vermelho |

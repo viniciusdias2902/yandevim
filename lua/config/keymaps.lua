@@ -4,7 +4,10 @@ local map = function(keys, action, desc, mode)
 end
 local pick = Snacks.picker
 
-map('<Esc>', '<cmd>nohlsearch<cr>', 'Limpar o destaque da busca')
+map('<Esc>', function()
+  vim.cmd.nohlsearch()
+  require('yandevim').fechar()
+end, 'Limpar o destaque da busca e fechar a resposta da Yande')
 
 -- Janelas, sem o Ctrl-w
 map('<C-h>', '<C-w>h', 'Janela da esquerda')
