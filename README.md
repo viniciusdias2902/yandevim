@@ -52,6 +52,17 @@ Depois do curso, `:treino` tem golfe de teclas, jogos contra o relógio, cobrinh
 
 ![Um arquivo Python e, embaixo, o painel em que a Yande explica como apagar a função com dap](imagens/painel.png)
 
+## Ela na sua área de trabalho
+
+Porque só dentro do terminal era pouco... Clique para abrir em tamanho original:
+
+| Ela pedindo com educação | Ela sem pedir |
+| --- | --- |
+| [![Papel de parede: a Yande sorrindo com a faca. Ao lado, :q e a resposta E37: Ainda não](wallpapers/yande-calma-3840x2160.png)](wallpapers/yande-calma-3840x2160.png) | [![Papel de parede: a Yande furiosa, de perto, com a faca suja. Ao lado, :q! e a resposta E37: Não](wallpapers/yande-furiosa-3840x2160.png)](wallpapers/yande-furiosa-3840x2160.png) |
+| [16:9](wallpapers/yande-calma-3840x2160.png) · [16:10](wallpapers/yande-calma-3840x2400.png) · [ultrawide](wallpapers/yande-calma-5120x2160.png) | [16:9](wallpapers/yande-furiosa-3840x2160.png) · [16:10](wallpapers/yande-furiosa-3840x2400.png) · [ultrawide](wallpapers/yande-furiosa-5120x2160.png) |
+
+O 16:10 é o dos MacBooks. Se alguém perguntar no trabalho, é arte em pixel.
+
 ## Instalar
 
 Precisa do **Neovim 0.13**, do git, de um compilador C e de uma [Nerd Font](https://www.nerdfonts.com) no terminal. Não mexe no seu Neovim: fica em uma pasta separada, então dá para se arrepender depois...
@@ -135,7 +146,8 @@ Tudo fica em `~/.local/share/yandevim`, no seu computador. Em `lua/config/yande.
 | `lua/yandevim/falas.lua` | as falas prontas |
 | `lua/yandevim/humor.lua`, `rivais.lua` | o humor e a procura por outros editores |
 | `lua/tema.lua` | o tema vermelho |
-| `arte/desenho.mjs` | o desenho dela, que gera `lua/yandevim/arte.lua` |
+| `arte/yande.mjs` | o desenho dela |
+| `arte/desenho.mjs`, `arte/wallpaper.mjs` | convertem o desenho para o terminal (`lua/yandevim/arte.lua`) e para os papéis de parede |
 | `dados/curso.json` | as lições e os exercícios, trazidos do curso por `ferramentas/curso.lua` |
 | `lua/config`, `lua/plugins` | o resto da configuração |
 
