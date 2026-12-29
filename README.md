@@ -158,6 +158,7 @@ A tecla líder é o Espaço. `Espaço ?` lista todos os atalhos.
 | `Espaço e` | explorador de arquivos |
 | `Espaço Espaço` | abre um arquivo pelo nome |
 | `Espaço /` | busca um texto no projeto |
+| `Espaço r` | salva e roda o arquivo: Python, com o ambiente virtual do projeto, JavaScript, TypeScript, shell e Lua |
 | `:curso` | curso, no índice. `:curso 4.1` vai direto para a lição |
 | `:treino` | treino |
 
