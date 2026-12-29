@@ -1,7 +1,7 @@
--- Explorador de arquivos e buscas. Os atalhos estão em config/keymaps.lua.
+-- File explorer and searches. The keymaps are in config/keymaps.lua.
 vim.pack.add({
   'https://github.com/nvim-mini/mini.icons',
-  { src = 'https://github.com/folke/snacks.nvim', version = vim.version.range('2') }, -- só versões lançadas
+  { src = 'https://github.com/folke/snacks.nvim', version = vim.version.range('2') }, -- released versions only
 })
 
 require('mini.icons').setup()
@@ -11,14 +11,14 @@ require('snacks').setup({
   picker = {
     enabled = true,
     sources = {
-      -- Mostra arquivos ocultos, como .env e .gitignore. Na árvore, H alterna.
+      -- Show hidden files, such as .env and .gitignore. In the tree, H toggles them.
       explorer = { hidden = true },
       files = { hidden = true },
       grep = { hidden = true },
     },
   },
-  indent = { enabled = true, animate = { enabled = false } }, -- guias de recuo
-  input = { enabled = true }, -- caixa para digitar nomes
-  notifier = { enabled = true }, -- avisos no canto da tela
-  bigfile = { enabled = true }, -- desliga recursos pesados em arquivos enormes
+  indent = { enabled = true, animate = { enabled = false } }, -- indentation guides
+  input = { enabled = true }, -- the box for typing names
+  notifier = { enabled = true }, -- notifications in the corner of the screen
+  bigfile = { enabled = true }, -- turns off heavy features in huge files
 })

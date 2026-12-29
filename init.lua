@@ -1,13 +1,13 @@
--- Yandevim. Cada assunto fica no próprio arquivo: veja o README.md.
+-- Yandevim. Each subject has its own file: see README.md.
 vim.loader.enable()
 
--- A tecla líder precisa existir antes de qualquer atalho.
+-- The leader key has to exist before any keymap.
 vim.g.mapleader = ' '
 vim.g.maplocalleader = ' '
 
 require('config.options')
 require('config.autocmds')
-require('config.pasta')
+require('config.root')
 
 require('plugins.theme')
 require('plugins.snacks')

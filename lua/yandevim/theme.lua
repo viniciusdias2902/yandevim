@@ -1,8 +1,8 @@
---- O tema Yandere: a ideia do Modus Vivendi (fundo escuro liso e contraste alto) em vermelho.
---- Todo texto tem contraste de pelo menos 7:1 com o fundo. test/tudo.lua confere.
+--- The Yandere theme: the idea of Modus Vivendi (flat dark background and high contrast) in red.
+--- All text has a contrast of at least 7:1 with the background. test/all.lua checks it.
 local M = {}
 
-M.cores = {
+M.colors = {
   bg = '#140508', dim = '#230d12', popup = '#1b080c', line = '#38131b', region = '#5c1f2b', pick = '#6b1c2c', search = '#7d2036',
   paren = '#8f2a44', goal = '#a3001e', on_goal = '#ffffff', note = '#331019', added = '#12290f', removed = '#4a0a14',
   fg = '#ffeeee', fg_dim = '#bd9a9f', fg_alt = '#ffc9c4', border = '#7a4650', bar = '#6d1426', bar_off = '#2b1117', fg_bar_off = '#c2a0a5',
@@ -11,15 +11,15 @@ M.cores = {
   property = '#f0c5cc', type = '#f5a3c0', builtin = '#ff8f6b',
 }
 
---- As 16 cores de um terminal, na ordem ANSI. O azul e o ciano são os do aço da faca.
---- ferramentas/terminais.lua gera daqui os temas da pasta terminais/.
+--- The 16 colors of a terminal, in ANSI order. Blue and cyan are the steel of the knife.
+--- tools/terminals.lua generates the themes in terminals/ from here.
 M.ansi = {
   '#230d12', '#ff7a85', '#8fc98a', '#f0b45c', '#a9b8dc', '#f5a3c0', '#9ccbd0', '#e8cdd1',
   '#a98389', '#ff9ea6', '#aadda5', '#ffcf85', '#c9d4ee', '#ffc2d6', '#bfe3e6', '#fff6f6',
 }
 M.cursor = '#ff1f3a'
 
---- A cor mais próxima entre as 256, para terminais sem cor de 24 bits.
+--- The closest of the 256 colors, for terminals without 24-bit color.
 local function cterm(hex)
   local rgb = { tonumber(hex:sub(2, 3), 16), tonumber(hex:sub(4, 5), 16), tonumber(hex:sub(6, 7), 16) }
   local steps, best, dist = { 0, 95, 135, 175, 215, 255 }, 0, math.huge
@@ -44,9 +44,9 @@ function M.load()
   vim.o.background = 'dark'
   vim.cmd('highlight clear')
   vim.g.colors_name = 'yandere'
-  local c, hl, bold, under = M.cores, M.hl, { bold = true }, { underline = true }
+  local c, hl, bold, under = M.colors, M.hl, { bold = true }, { underline = true }
 
-  for i, cor in ipairs(M.ansi) do vim.g['terminal_color_' .. i - 1] = cor end
+  for i, color in ipairs(M.ansi) do vim.g['terminal_color_' .. i - 1] = color end
   hl('Normal', c.fg, c.bg)
   hl('NormalFloat', c.fg, c.popup)
   hl('FloatBorder', c.fg_dim, c.popup)
@@ -117,33 +117,33 @@ function M.load()
     hl('Diagnostic' .. name, color)
     vim.api.nvim_set_hl(0, 'DiagnosticUnderline' .. name, { undercurl = true, sp = color })
   end
-  -- A homepage
-  hl('YandeTitulo', c.red, nil, bold)
-  hl('YandeNome', c.red, nil, bold)
-  hl('YandeFala', c.fg)
-  hl('YandeAmeaca', c.on_goal, c.goal, bold)
-  hl('YandeVoce', c.fg_dim, nil, { italic = true })
-  hl('YandeTecla', c.red, nil, bold)
+  -- The homepage
+  hl('YandeTitle', c.red, nil, bold)
+  hl('YandeName', c.red, nil, bold)
+  hl('YandeText', c.fg)
+  hl('YandeThreat', c.on_goal, c.goal, bold)
+  hl('YandeYou', c.fg_dim, nil, { italic = true })
+  hl('YandeKey', c.red, nil, bold)
   hl('YandeDim', c.fg_dim)
-  hl('YandeCoracao', c.red)
-  hl('YandeCodigo', c.yellow, c.dim, bold)
-  hl('YandeBorda', c.red)
+  hl('YandeHeart', c.red)
+  hl('YandeCode', c.yellow, c.dim, bold)
+  hl('YandeBorder', c.red)
   hl('YandeOk', c.green, nil, bold)
-  hl('YandeDica', c.blue)
-  hl('YandeSecao', c.fg_alt, nil, bold)
-  hl('YandeForte', nil, nil, bold)
-  hl('YandeTexto', c.yellow)
-  hl('YandeBloco', c.fg_alt, c.dim)
-  hl('YandeNota', c.fg_alt, c.note)
+  hl('YandeHint', c.blue)
+  hl('YandeSection', c.fg_alt, nil, bold)
+  hl('YandeStrong', nil, nil, bold)
+  hl('YandeTerm', c.yellow)
+  hl('YandeBlock', c.fg_alt, c.dim)
+  hl('YandeNote', c.fg_alt, c.note)
   hl('YandeLink', c.blue, nil, under)
-  hl('YandeModoN', c.on_goal, c.goal, bold)
-  hl('YandeModoI', c.bg, c.green, bold)
-  hl('YandeModoV', c.bg, c.blue, bold)
-  hl('YandeModoR', c.bg, c.red, bold)
-  hl('YandeModoC', c.bg, c.yellow, bold)
-  hl('YandeCerta', c.green, c.added)
-  hl('YandeErrada', c.fg_alt, c.removed)
-  hl('YandeBrilho', '#ffffff', c.fg_alt)
+  hl('YandeModeN', c.on_goal, c.goal, bold)
+  hl('YandeModeI', c.bg, c.green, bold)
+  hl('YandeModeV', c.bg, c.blue, bold)
+  hl('YandeModeR', c.bg, c.red, bold)
+  hl('YandeModeC', c.bg, c.yellow, bold)
+  hl('YandeRight', c.green, c.added)
+  hl('YandeWrong', c.fg_alt, c.removed)
+  hl('YandeShine', '#ffffff', c.fg_alt)
   hl('SnacksPickerDir', c.fg_dim)
   hl('SnacksPickerMatch', c.red, nil, bold)
   hl('SnacksIndent', c.dim)

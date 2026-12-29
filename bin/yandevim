@@ -1,3 +1,3 @@
 #!/bin/sh
-# Abre o Yandevim sem mexer no seu Neovim: a configuração fica em ~/.config/yandevim.
+# Opens Yandevim without touching your Neovim: the configuration lives in ~/.config/yandevim.
 NVIM_APPNAME=yandevim exec nvim "$@"

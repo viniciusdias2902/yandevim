@@ -1,2 +1,2 @@
--- O tema é daqui mesmo: lua/tema.lua.
+-- The theme is our own: lua/yandevim/theme.lua.
 vim.cmd.colorscheme('yandere')

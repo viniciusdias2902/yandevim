@@ -1,1 +1,1 @@
-require('tema').load()
+require('yandevim.theme').load()

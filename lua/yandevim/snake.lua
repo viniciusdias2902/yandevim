@@ -1,4 +1,4 @@
---- As regras da cobrinha, sem tela nem relógio. Veio do curso de Vim.
+--- The rules of snake, with no screen and no clock. Came from the Vim course.
 local dirs = { h = { -1, 0 }, j = { 0, 1 }, k = { 0, -1 }, l = { 1, 0 } }
 local W, H = 16, 12
 local Snake = {}
@@ -20,7 +20,7 @@ end
 
 function Snake:turn(k)
   local to, last = dirs[k], self.turns[#self.turns] or self.dir
-  -- Só há curva de um eixo para o outro: assim ela nunca volta por cima de si mesma.
+  -- You can only turn from one axis to the other: that way it never goes back over itself.
   if to and #self.turns < 2 and (to[1] == 0) ~= (last[1] == 0) then self.turns[#self.turns + 1] = to end
 end
 
@@ -29,7 +29,7 @@ function Snake:step()
   self.dir = table.remove(self.turns, 1) or self.dir
   local head = { self.body[1][1] + self.dir[1], self.body[1][2] + self.dir[2] }
   local eats = same(head, self.food)
-  -- A ponta da cauda sai do lugar neste passo, a não ser que a cobra cresça.
+  -- The tip of the tail moves away in this step, unless the snake grows.
   local rest = vim.list_slice(self.body, 1, #self.body - (eats and 0 or 1))
   if head[1] < 0 or head[2] < 0 or head[1] >= W or head[2] >= H or inside(rest, head) then self.alive = false; return end
   table.insert(rest, 1, head)
@@ -46,7 +46,7 @@ function Snake:feed()
   if not self.food then self.alive = false end
 end
 
---- Cada casa tem duas colunas, para ficar quase quadrada.
+--- Each cell is two columns wide, so it looks almost square.
 function Snake:draw()
   local edge, out = '+' .. ('--'):rep(W) .. '+', {}
   out[1] = edge
@@ -59,7 +59,7 @@ function Snake:draw()
   return out
 end
 
---- Linha e coluna de uma casa no desenho, a partir de zero.
+--- Line and column of a cell in the drawing, starting from zero.
 function M.place(cell) return cell[2] + 1, 1 + 2 * cell[1] end
 
 return M

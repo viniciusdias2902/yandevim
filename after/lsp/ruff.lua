@@ -1,8 +1,8 @@
 return {
-  -- Conta posições como o basedpyright. Sem isso, linhas com acento podem ser editadas no lugar errado.
+  -- Count positions like basedpyright. Without this, lines with accents can be edited in the wrong place.
   capabilities = { general = { positionEncodings = { 'utf-16' } } },
   on_attach = function(client)
-    -- K mostra a documentação do basedpyright, não a da regra de lint.
+    -- K shows the documentation from basedpyright, not the one of the lint rule.
     client.server_capabilities.hoverProvider = false
   end,
 }

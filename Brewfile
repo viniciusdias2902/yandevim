@@ -1,14 +1,14 @@
-# Programas que esta configuração usa. Instalar: brew bundle --file ~/.config/yandevim/Brewfile
+# Programs this configuration uses. Install: brew bundle --file ~/.config/yandevim/Brewfile
 
-# Busca de arquivos e de texto (snacks)
+# File and text search (snacks)
 brew "fd"
 brew "ripgrep"
 
-# Compila os parsers do syntax highlighting (nvim-treesitter)
+# Builds the syntax highlighting parsers (nvim-treesitter)
 brew "tree-sitter-cli"
 
-# Servidores de linguagem (LSP)
-brew "basedpyright"                 # Python: tipos, autocomplete, navegação
-brew "ruff"                         # Python: lint e formatação
-brew "typescript"                   # TypeScript e JavaScript: tsc --lsp, do TypeScript 7
-brew "vscode-langservers-extracted" # HTML e CSS
+# Language servers (LSP)
+brew "basedpyright"                 # Python: types, completion, navigation
+brew "ruff"                         # Python: linting and formatting
+brew "typescript"                   # TypeScript and JavaScript: tsc --lsp, from TypeScript 7
+brew "vscode-langservers-extracted" # HTML and CSS

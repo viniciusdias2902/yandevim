@@ -1,4 +1,4 @@
---- Compara a sua solução com a de referência, comando a comando. Veio do curso de Vim.
+--- Compares your solution with the reference, command by command. Came from the Vim course.
 local M = {}
 
 local ESC = { ['<Esc>'] = true, ['<C-[>'] = true, ['<C-c>'] = true }
@@ -10,7 +10,7 @@ function M.tokens(keys)
   return vim.tbl_filter(function(k) return k ~= '' end, vim.fn.split(keys, [[\(<C-.>\|<\a[a-zA-Z0-9-]*>\|.\)\zs]]))
 end
 
---- As teclas como o curso as escreve. O Neovim informa <C-A>, <lt> e outros nomes.
+--- The keys as the course writes them. Neovim reports <C-A>, <lt> and other names.
 local names = { [' '] = '<Space>', ['<lt>'] = '<', ['<Bar>'] = '|', ['<Bslash>'] = '\\', ['<C-^>'] = '<C-6>', ['<NL>'] = '<C-j>' }
 function M.plain(k)
   k = k:gsub('^<C%-(%u)>$', function(c) return '<C-' .. c:lower() .. '>' end)
@@ -25,7 +25,7 @@ function M.commands(t)
   local function motion(k)
     if has("fFtT`'gz[]", k) then take() elseif has('/?', k) then until_(END) end
   end
-  --- Depois de um operador: ele de novo (dd), um objeto (iw) ou um movimento. Falso se foi cancelado.
+  --- After an operator: the operator again (dd), an object (iw) or a motion. False if it was cancelled.
   local function object(op)
     if t[i] == op then take(); return true end
     count()
@@ -76,7 +76,7 @@ local function pieces(list, only)
   return out
 end
 
---- Subsequência comum mais longa: para cada item, se ele existe do outro lado.
+--- Longest common subsequence: for each item, whether it exists on the other side.
 local function match(a, b)
   local L = {}
   for i = #a + 1, 1, -1 do
@@ -98,7 +98,7 @@ end
 function M.compare(mine, ref)
   mine, ref = vim.tbl_map(M.plain, mine), vim.tbl_map(M.plain, ref)
   local same = join(mine) == join(ref)
-  -- No explorador as teclas têm outro sentido: mostra uma por uma, sem apontar diferenças.
+  -- In the explorer the keys mean something else: show them one by one, without pointing out differences.
   for _, t in ipairs { mine, ref } do
     for i, k in ipairs(t) do
       if k == '<Space>' and t[i + 1] == 'e' then

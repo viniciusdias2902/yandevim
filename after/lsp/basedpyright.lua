@@ -1,9 +1,9 @@
 return {
   settings = {
     basedpyright = {
-      disableOrganizeImports = true, -- o ruff faz isso
+      disableOrganizeImports = true, -- ruff does this
       analysis = {
-        -- O padrão ("recommended") avisa sobre quase tudo que não tem tipo.
+        -- The default ("recommended") warns about almost everything without a type.
         typeCheckingMode = 'standard',
       },
     },

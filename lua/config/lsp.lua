@@ -1,12 +1,12 @@
--- Servidores de linguagem. O nvim-lspconfig só traz a configuração padrão de cada um;
--- quem os executa é o próprio Neovim. Ajustes ficam em after/lsp/<nome>.lua.
--- Para outra linguagem: instale o servidor (Brewfile) e acrescente o nome aqui.
+-- Language servers. nvim-lspconfig only brings the default config of each one;
+-- Neovim itself runs them. Adjustments go in after/lsp/<name>.lua.
+-- For another language: install the server (Brewfile) and add its name here.
 vim.pack.add({ 'https://github.com/neovim/nvim-lspconfig' })
 
 vim.lsp.enable({
-  'basedpyright', -- Python: tipos e navegação
-  'ruff', -- Python: lint e formatação
-  'tsc', -- TypeScript e JavaScript
+  'basedpyright', -- Python: types and navigation
+  'ruff', -- Python: linting and formatting
+  'tsc', -- TypeScript and JavaScript
   'html',
   'cssls',
 })

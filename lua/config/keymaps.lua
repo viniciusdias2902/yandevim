@@ -1,4 +1,5 @@
--- Todos os atalhos próprios. Espaço ? mostra a lista dentro do Neovim.
+-- All the custom keymaps. Space ? lists them inside Neovim.
+local ui = require('yandevim.lang').ui
 local map = function(keys, action, desc, mode)
   vim.keymap.set(mode or 'n', keys, action, { desc = desc })
 end
@@ -6,42 +7,42 @@ local pick = Snacks.picker
 
 map('<Esc>', function()
   vim.cmd.nohlsearch()
-  require('yandevim').fechar()
-end, 'Limpar o destaque da busca e fechar a resposta da Yande')
+  require('yandevim').close()
+end, ui("Clear the search highlight and close Yande's answer"))
 
--- Janelas, sem o Ctrl-w
-map('<C-h>', '<C-w>h', 'Janela da esquerda')
-map('<C-j>', '<C-w>j', 'Janela de baixo')
-map('<C-k>', '<C-w>k', 'Janela de cima')
-map('<C-l>', '<C-w>l', 'Janela da direita')
+-- Windows, without Ctrl-w
+map('<C-h>', '<C-w>h', ui('Window on the left'))
+map('<C-j>', '<C-w>j', ui('Window below'))
+map('<C-k>', '<C-w>k', ui('Window above'))
+map('<C-l>', '<C-w>l', ui('Window on the right'))
 
 -- Buffers
-map('H', '<cmd>bprevious<cr>', 'Buffer anterior')
-map('L', '<cmd>bnext<cr>', 'Próximo buffer')
-map('<leader>bd', function() Snacks.bufdelete() end, 'Fechar o buffer')
+map('H', '<cmd>bprevious<cr>', ui('Previous buffer'))
+map('L', '<cmd>bnext<cr>', ui('Next buffer'))
+map('<leader>bd', function() Snacks.bufdelete() end, ui('Close the buffer'))
 
--- Arquivos e busca
-map('<leader>e', function() Snacks.explorer() end, 'Explorador')
-map('<leader><space>', function() pick.files() end, 'Abrir arquivo pelo nome')
-map('<leader>/', function() pick.grep() end, 'Buscar texto no projeto')
-map('<leader>,', function() pick.buffers() end, 'Buffers abertos')
-map('<leader>fr', function() pick.recent() end, 'Arquivos recentes')
-map('<leader>fc', function() pick.files({ cwd = vim.fn.stdpath('config') }) end, 'Arquivos desta configuração')
-map('<leader>sw', function() pick.grep_word() end, 'Buscar a palavra do cursor', { 'n', 'x' })
-map('<leader>sr', function() pick.resume() end, 'Reabrir a última busca')
-map('<leader>sh', function() pick.help() end, 'Buscar na ajuda')
-map('<leader>?', function() pick.keymaps() end, 'Lista de atalhos')
+-- Files and search
+map('<leader>e', function() Snacks.explorer() end, ui('Explorer'))
+map('<leader><space>', function() pick.files() end, ui('Open file by name'))
+map('<leader>/', function() pick.grep() end, ui('Search text in the project'))
+map('<leader>,', function() pick.buffers() end, ui('Open buffers'))
+map('<leader>fr', function() pick.recent() end, ui('Recent files'))
+map('<leader>fc', function() pick.files({ cwd = vim.fn.stdpath('config') }) end, ui('Files of this configuration'))
+map('<leader>sw', function() pick.grep_word() end, ui('Search the word under the cursor'), { 'n', 'x' })
+map('<leader>sr', function() pick.resume() end, ui('Reopen the last search'))
+map('<leader>sh', function() pick.help() end, ui('Search the help'))
+map('<leader>?', function() pick.keymaps() end, ui('List of keymaps'))
 
-map('<leader>r', function() require('config.rodar').arquivo() end, 'Rodar o arquivo (Python, JavaScript, shell, Lua)')
+map('<leader>r', function() require('config.run').file() end, ui('Run the file (Python, JavaScript, shell, Lua)'))
 
--- Código. O Neovim já traz K (documentação), grn (renomear), gra (ações),
--- grr (referências), gri (implementações), ]d e [d (avisos).
-map('gd', function() pick.lsp_definitions() end, 'Ir para a definição')
-map('gD', function() pick.lsp_declarations() end, 'Ir para a declaração')
-map('grr', function() pick.lsp_references() end, 'Referências')
-map('<leader>ss', function() pick.lsp_symbols() end, 'Símbolos do arquivo')
-map('<leader>cr', vim.lsp.buf.rename, 'Renomear')
-map('<leader>ca', vim.lsp.buf.code_action, 'Ações de código', { 'n', 'x' })
-map('<leader>cf', function() vim.lsp.buf.format() end, 'Formatar', { 'n', 'x' })
-map('<leader>cd', vim.diagnostic.open_float, 'Aviso da linha')
-map('<leader>sd', function() pick.diagnostics() end, 'Avisos do projeto')
+-- Code. Neovim already has K (documentation), grn (rename), gra (actions),
+-- grr (references), gri (implementations), ]d and [d (diagnostics).
+map('gd', function() pick.lsp_definitions() end, ui('Go to definition'))
+map('gD', function() pick.lsp_declarations() end, ui('Go to declaration'))
+map('grr', function() pick.lsp_references() end, ui('References'))
+map('<leader>ss', function() pick.lsp_symbols() end, ui('Symbols in the file'))
+map('<leader>cr', vim.lsp.buf.rename, ui('Rename'))
+map('<leader>ca', vim.lsp.buf.code_action, ui('Code actions'), { 'n', 'x' })
+map('<leader>cf', function() vim.lsp.buf.format() end, ui('Format'), { 'n', 'x' })
+map('<leader>cd', vim.diagnostic.open_float, ui('Diagnostic of the line'))
+map('<leader>sd', function() pick.diagnostics() end, ui('Diagnostics of the project'))

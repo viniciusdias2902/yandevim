@@ -4,7 +4,7 @@ local on = function(event, opts)
 end
 
 on('FileType', {
-  desc = 'Dois espaços nas linguagens da web',
+  desc = 'Two spaces in web languages',
   pattern = { 'html', 'css', 'scss', 'javascript', 'javascriptreact', 'typescript', 'typescriptreact', 'json', 'jsonc', 'yaml', 'lua' },
   callback = function()
     vim.bo.shiftwidth = 2
@@ -13,12 +13,12 @@ on('FileType', {
 })
 
 on('TextYankPost', {
-  desc = 'Pisca o trecho copiado',
+  desc = 'Flash the yanked text',
   callback = function() vim.hl.hl_op() end,
 })
 
 on('BufReadPost', {
-  desc = 'Volta à última posição do arquivo',
+  desc = 'Go back to the last position in the file',
   callback = function(ev)
     local line = vim.api.nvim_buf_get_mark(ev.buf, '"')[1]
     if line > 0 and line <= vim.api.nvim_buf_line_count(ev.buf) and vim.bo[ev.buf].filetype ~= 'gitcommit' then

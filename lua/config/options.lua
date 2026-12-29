@@ -1,35 +1,35 @@
 local o = vim.o
 
--- Linhas
+-- Lines
 o.number = true
 o.relativenumber = true
 o.cursorline = true
-o.signcolumn = 'yes' -- fixa, para o texto não pular quando surge um aviso
+o.signcolumn = 'yes' -- always there, so the text does not jump when a diagnostic shows up
 o.scrolloff = 6
 o.wrap = false
-o.breakindent = true -- com :set wrap, a continuação respeita o recuo
+o.breakindent = true -- with :set wrap, continuation lines keep the indentation
 
--- Recuo. Os valores por linguagem estão em config/autocmds.lua.
+-- Indentation. The values per language are in config/autocmds.lua.
 o.expandtab = true
 o.shiftwidth = 4
 o.tabstop = 4
-o.softtabstop = -1 -- usa o shiftwidth
+o.softtabstop = -1 -- uses shiftwidth
 o.smartindent = true
 
--- Busca: ignora maiúsculas, a não ser que você digite uma
+-- Search: ignores case, unless you type a capital letter
 o.ignorecase = true
 o.smartcase = true
 
--- Janelas
+-- Windows
 o.splitright = true
 o.splitbelow = true
 o.winborder = 'single'
-o.confirm = true -- pergunta em vez de falhar ao sair sem salvar
+o.confirm = true -- asks instead of failing when you leave without saving
 
--- Arquivos
-o.undofile = true -- o desfazer sobrevive ao fechar
+-- Files
+o.undofile = true -- undo survives closing the file
 o.updatetime = 250
 
--- O y e o p usam a área de transferência do Mac.
--- Adiado porque consultá-la atrasa a abertura.
+-- y and p use the system clipboard.
+-- Deferred because querying it slows down the startup.
 vim.schedule(function() o.clipboard = 'unnamedplus' end)
