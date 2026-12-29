@@ -63,6 +63,16 @@ for _, c in ipairs { 'fg', 'fg_dim', 'fg_alt', 'red', 'green', 'yellow', 'blue',
 end
 for _, p in ipairs { { 'fg', 'bar' }, { 'fg_bar_off', 'bar_off' }, { 'fg_dim', 'dim' }, { 'on_goal', 'goal' }, { 'fg', 'pick' }, { 'fg', 'region' } } do espera('contraste ' .. p[1] .. '/' .. p[2], contraste(p[1], p[2]) >= 7) end
 
+-- A cor 0 é fundo. A 8 é a dos textos apagados.
+for i, cor in ipairs(require('tema').ansi) do
+  cores.ansi = cor
+  if i > 1 then espera('contraste da cor ' .. i - 1 .. ' do terminal', contraste('ansi', 'bg') >= (i == 9 and 5.5 or 7)) end
+end
+for _, f in ipairs { 'ghostty/yandevim', 'kitty/yandevim.conf', 'alacritty/yandevim.toml' } do
+  local texto = table.concat(vim.fn.readfile(raiz .. '/terminais/' .. f), '\n')
+  for i, cor in ipairs(require('tema').ansi) do espera(f .. ' tem a cor ' .. i - 1, texto:find(cor, 1, true)) end
+end
+
 local ps = require('yandevim.rivais').nos_processos
 espera('vê o VS Code aberto no macOS', vim.deep_equal(ps('/sbin/launchd\n/Applications/Visual Studio Code.app/Contents/MacOS/Code\n'), { 'VS Code' }))
 espera('e no Linux', vim.deep_equal(ps('systemd\ncode\nzeditor\n'), { 'VS Code', 'Zed' }))

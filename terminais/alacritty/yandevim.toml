@@ -1,0 +1,32 @@
+# Yandevim para o Alacritty
+[colors.primary]
+background = "#140508"
+foreground = "#ffeeee"
+
+[colors.cursor]
+cursor = "#ff1f3a"
+text = "#140508"
+
+[colors.selection]
+background = "#5c1f2b"
+text = "#ffeeee"
+
+[colors.normal]
+black = "#230d12"
+red = "#ff7a85"
+green = "#8fc98a"
+yellow = "#f0b45c"
+blue = "#a9b8dc"
+magenta = "#f5a3c0"
+cyan = "#9ccbd0"
+white = "#e8cdd1"
+
+[colors.bright]
+black = "#a98389"
+red = "#ff9ea6"
+green = "#aadda5"
+yellow = "#ffcf85"
+blue = "#c9d4ee"
+magenta = "#ffc2d6"
+cyan = "#bfe3e6"
+white = "#fff6f6"

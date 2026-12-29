@@ -1,0 +1,23 @@
+# Yandevim para o Ghostty
+palette = 0=#230d12
+palette = 1=#ff7a85
+palette = 2=#8fc98a
+palette = 3=#f0b45c
+palette = 4=#a9b8dc
+palette = 5=#f5a3c0
+palette = 6=#9ccbd0
+palette = 7=#e8cdd1
+palette = 8=#a98389
+palette = 9=#ff9ea6
+palette = 10=#aadda5
+palette = 11=#ffcf85
+palette = 12=#c9d4ee
+palette = 13=#ffc2d6
+palette = 14=#bfe3e6
+palette = 15=#fff6f6
+background = #140508
+foreground = #ffeeee
+cursor-color = #ff1f3a
+cursor-text = #140508
+selection-background = #5c1f2b
+selection-foreground = #ffeeee

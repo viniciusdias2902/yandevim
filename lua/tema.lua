@@ -11,6 +11,14 @@ M.cores = {
   property = '#f0c5cc', type = '#f5a3c0', builtin = '#ff8f6b',
 }
 
+--- As 16 cores de um terminal, na ordem ANSI. O azul e o ciano são os do aço da faca.
+--- ferramentas/terminais.lua gera daqui os temas da pasta terminais/.
+M.ansi = {
+  '#230d12', '#ff7a85', '#8fc98a', '#f0b45c', '#a9b8dc', '#f5a3c0', '#9ccbd0', '#e8cdd1',
+  '#a98389', '#ff9ea6', '#aadda5', '#ffcf85', '#c9d4ee', '#ffc2d6', '#bfe3e6', '#fff6f6',
+}
+M.cursor = '#ff1f3a'
+
 --- A cor mais próxima entre as 256, para terminais sem cor de 24 bits.
 local function cterm(hex)
   local rgb = { tonumber(hex:sub(2, 3), 16), tonumber(hex:sub(4, 5), 16), tonumber(hex:sub(6, 7), 16) }
@@ -38,6 +46,7 @@ function M.load()
   vim.g.colors_name = 'yandere'
   local c, hl, bold, under = M.cores, M.hl, { bold = true }, { underline = true }
 
+  for i, cor in ipairs(M.ansi) do vim.g['terminal_color_' .. i - 1] = cor end
   hl('Normal', c.fg, c.bg)
   hl('NormalFloat', c.fg, c.popup)
   hl('FloatBorder', c.fg_dim, c.popup)
