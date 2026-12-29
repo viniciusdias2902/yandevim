@@ -113,7 +113,7 @@ local function open(api_key, columns, lines, prepare, args, cwd)
 end
 -- The completion plugin checks and downloads a file on startup. A test interrupted halfway would leave it broken.
 -- The tests use their own data files, so they do not count as use.
-local setup_code = ([[package.preload['yandevim.rivals'] = function() return { search = function() return RIVALS end, running = function(cb) cb(RUNNING or {}) end } end
+local setup_code = ([[package.preload['config.personal'] = function() vim.g.personal = vim.g.colors_name return {} end package.preload['yandevim.rivals'] = function() return { search = function() return RIVALS end, running = function(cb) cb(RUNNING or {}) end } end
   local before = require
   function require(name)
     local fresh = not package.loaded[name]
@@ -133,6 +133,7 @@ if part == 2 then
 t = open('', nil, nil, with_rival)
 expect('the homepage opens', t.sees('██╗   ██╗ █████╗') and t.sees('abrir pasta'), t.screen())
 expect('she threatens VS Code', t.sees('rm -rf "/Applications/Visual Studio Code.app"') and t.sees('furiosa'), t.screen())
+expect('the personal file comes last', t.lua('return vim.g.personal') == 'yandere')
 expect('the theme is the red one', t.lua('return vim.g.colors_name') == 'yandere')
 expect('without a key, no request goes out', vim.fn.filereadable(requests) == 0)
 local frames = {}

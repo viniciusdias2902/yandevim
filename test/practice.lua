@@ -27,7 +27,7 @@ local function expect(name, ok, extra)
   last = name
   if not ok then failures = failures + 1; io.write('✗ ', name, extra and '\n' .. extra or '', '\n') end
 end
-local setup_code = ([[local before = require
+local setup_code = ([[package.preload['config.personal'] = function() return {} end local before = require
   function require(name)
     local fresh = not package.loaded[name]
     local r = before(name)

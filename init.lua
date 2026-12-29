@@ -19,3 +19,7 @@ require('config.lsp')
 require('config.keymaps')
 
 require('yandevim').setup(require('config.yande'))
+
+-- What is only yours goes in lua/config/personal.lua. Git ignores it.
+local ok, problem = pcall(require, 'config.personal')
+if not ok and not problem:find("module 'config.personal' not found", 1, true) then vim.notify(problem, vim.log.levels.ERROR) end

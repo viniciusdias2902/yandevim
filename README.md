@@ -176,7 +176,7 @@ Dias seguidos de uso, minutos na semana e progresso no curso aumentam o humor. D
 
 Com outro editor **aberto**, ela fica furiosa na hora e só se acalma quando ele fecha. Ela olha a lista de programas a cada 4 segundos e não fecha nada.
 
-Tudo fica em `~/.local/share/yandevim`, no seu computador. Em `lua/config/yande.lua` dá para mudar o nome dela, os idiomas, o modelo, a fala de abertura, a animação e a vigilância.
+Tudo fica em `~/.local/share/yandevim`, no seu computador. O que for só seu, como outro tema ou outros atalhos, vai em `lua/config/personal.lua`: ele é carregado por último e o git o ignora. Em `lua/config/yande.lua` dá para mudar o nome dela, os idiomas, o modelo, a fala de abertura, a animação e a vigilância.
 
 ## Onde fica cada coisa
 
