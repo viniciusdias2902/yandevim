@@ -35,15 +35,17 @@ bin/yandevim
 
 ## Conversar
 
-Sem credencial ela usa falas prontas. Para ela responder de verdade:
+Com o [Claude Code](https://code.claude.com) instalado e com login, ela já responde, usando os limites do seu plano. Cada pessoa usa o próprio login: o Yandevim só chama o programa `claude` e não lê nem guarda credenciais. As conversas ficam no histórico do Claude Code, como qualquer outra.
+
+Sem o Claude Code, ela usa a API, cobrada na sua conta do Claude Console:
 
 ```sh
 ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
 ```
 
-O uso é cobrado na sua conta da API. Por padrão ela fala uma vez ao abrir e sempre que você conversa. Em `lua/config/yande.lua` dá para trocar o modelo, desligar a fala de abertura e desligar a animação.
+Sem nenhum dos dois, ela usa falas prontas. Ela fala uma vez ao abrir e sempre que você conversa. Em `lua/config/yande.lua` dá para escolher o caminho (`via`), trocar o modelo, desligar a fala de abertura e desligar a animação.
 
-Vão para a API: o que você escreve para ela, o humor, os dias e minutos de uso e os nomes dos outros editores instalados ou abertos. Nomes de arquivos, projetos e código não vão.
+Vão para o Claude: o que você escreve para ela, o humor, os dias e minutos de uso e os nomes dos outros editores instalados ou abertos. Nomes de arquivos, projetos e código não vão.
 
 ## Humor
 

@@ -1,4 +1,4 @@
---- O que ela diz sem a API: sem chave, sem internet ou antes de a resposta chegar.
+--- O que ela diz sem o Claude: sem login, sem internet ou antes de a resposta chegar.
 local M = {}
 
 M.falas = {
@@ -41,8 +41,8 @@ M.falas = {
     'O %s morreu? Que pena. Que pena mesmo. Senta aqui comigo.',
   },
   calada = {
-    'Sem chave de API eu só repito o que já ensaiei. Você quer que eu fique calada? É isso?',
-    'Eu queria te responder de verdade, mas você não me deu a chave. A chave da API. A da sua casa eu já tenho.',
+    'Sem o seu login no Claude eu só repito o que já ensaiei. Você quer que eu fique calada? É isso?',
+    'Eu queria te responder de verdade, mas você não me deu a chave. A do Claude. A da sua casa eu já tenho.',
   },
   erro = {
     'Alguém cortou a nossa conexão. Eu vou descobrir quem foi.',

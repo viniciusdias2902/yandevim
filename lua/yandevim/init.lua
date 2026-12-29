@@ -351,7 +351,7 @@ function M.abrir(calada)
 end
 
 function M.setup(opcoes)
-  M.opcoes = vim.tbl_extend('force', { nome = 'Yande', modelo = 'claude-opus-5-6', fala_ao_abrir = true, animar = true, vigiar = true }, opcoes or {})
+  M.opcoes = vim.tbl_extend('force', { nome = 'Yande', modelo = 'claude-opus-5-6', fala_ao_abrir = true, animar = true, vigiar = true, via = 'auto' }, opcoes or {})
   cores()
   api.nvim_create_autocmd('ColorScheme', { callback = cores })
   math.randomseed(vim.uv.hrtime() % 2 ^ 31)

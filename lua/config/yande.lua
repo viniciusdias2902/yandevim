@@ -1,9 +1,14 @@
 -- Como a Yande se comporta.
 return {
   nome = 'Yande',
-  -- O modelo do Claude que fala por ela. O claude-haiku-5-5 custa bem menos.
+  -- Por onde ela fala com o Claude:
+  --   'plano' usa o Claude Code instalado, com o seu login e os limites do seu plano
+  --   'api'   usa créditos de API
+  --   'auto'  usa o plano se o Claude Code estiver instalado e a API se não estiver
+  via = 'auto',
+  -- O modelo do Claude que fala por ela. O claude-haiku-5-5 gasta bem menos.
   modelo = 'claude-opus-5-6',
-  -- Com false, ela só usa a API quando você puxa conversa. Ao abrir, valem as falas prontas.
+  -- Com false, ela só usa o Claude quando você puxa conversa. Ao abrir, valem as falas prontas.
   fala_ao_abrir = true,
   -- Piscar, respirar e mexer a boca.
   animar = true,

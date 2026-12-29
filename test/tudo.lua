@@ -52,7 +52,7 @@ espera('vê o VS Code aberto no macOS', vim.deep_equal(ps('/sbin/launchd\n/Appli
 espera('e no Linux', vim.deep_equal(ps('systemd\ncode\nzeditor\n'), { 'VS Code', 'Zed' }))
 espera('sem confundir com outros', #ps('/Applications/MaCursor.app/Contents/MacOS/MaCursor\n/Applications/Visual Studio Code.app/Contents/Frameworks/x\ncodesign\n') == 0)
 
--- Ela só ameaça. A única gravação é a do arquivo de humor e os únicos programas são o curl, o login e o ps.
+-- Ela só ameaça. A única gravação é a do arquivo de humor e os únicos programas são o curl, o claude, o login e o ps.
 for nome in vim.fs.dir(raiz .. '/lua/yandevim') do
   local codigo = table.concat(vim.fn.readfile(raiz .. '/lua/yandevim/' .. nome), '\n')
   for _, ruim in ipairs { 'os%.remove', 'os%.execute', 'io%.popen', 'fs_unlink', 'fs_rmdir', 'vim%.fn%.delete', 'vim%.fs%.rm', 'vim%.fn%.system', 'vim%.cmd[^\n]*!' } do
@@ -68,7 +68,7 @@ vim.wait(10000, function() return porta end, 20)
 
 local function abrir(chave, colunas, linhas, preparar)
   local id = vim.fn.jobstart({ vim.v.progpath, '--embed', '--cmd', 'lua ' .. (preparar or '') }, { rpc = true, cwd = tmp, env = {
-    NVIM_APPNAME = 'yandevim', XDG_STATE_HOME = tmp .. '/estado', NVIM_LOG_FILE = tmp .. '/log', ANTHROPIC_API_KEY = chave, ANTHROPIC_AUTH_TOKEN = '', PATH = '/usr/bin:/bin:/opt/homebrew/bin',
+    NVIM_APPNAME = 'yandevim', XDG_STATE_HOME = tmp .. '/estado', NVIM_LOG_FILE = tmp .. '/log', ANTHROPIC_API_KEY = chave, ANTHROPIC_AUTH_TOKEN = '', PATH = tmp .. '/bin:/usr/bin:/bin:/opt/homebrew/bin',
   } })
   local t = { id = id }
   function t.rq(...) return vim.rpcrequest(id, ...) end
@@ -80,6 +80,7 @@ local function abrir(chave, colunas, linhas, preparar)
   vim.wait(15000, function() return t.lua([[return vim.v.vim_did_enter == 1]]) end, 30)
   return t
 end
+-- O autocomplete confere e baixa um arquivo ao abrir. Um teste interrompido no meio disso o deixaria pela metade.
 -- O arquivo de humor dos testes é outro, para não contar como uso.
 local prepara = ([[package.preload['yandevim.rivais'] = function() return { procurar = function() return RIVAIS end, abertos = function(cb) cb(ABERTOS or {}) end } end
   vim.api.nvim_create_autocmd('SourcePost', { callback = function() end })
@@ -88,6 +89,7 @@ local prepara = ([[package.preload['yandevim.rivais'] = function() return { proc
     local novo = not package.loaded[nome]
     local r = antes(nome)
     if novo and nome == 'yandevim.humor' then r.caminho = '%s/yande' .. #RIVAIS .. '.json' end
+    if novo and nome == 'blink.cmp.fuzzy.download' then r.ensure_downloaded = function(cb) cb(nil, 'lua') end end
     if novo and nome == 'yandevim.claude' then r.url = 'http://127.0.0.1:%d/v1/messages' end
     return r
   end]]):format(tmp, porta):gsub('\n%s*', ' ')
@@ -107,7 +109,7 @@ t.rq('nvim_input', '2j'); vim.wait(100)
 espera('j anda pelo menu', t.lua('return vim.fn.line(".")') == linha + 2)
 t.rq('nvim_input', 'gg'); vim.wait(100); t.rq('nvim_input', 'c'); vim.wait(300)
 t.rq('nvim_input', 'oi<CR>')
-espera('sem chave ela reclama', t.ve('chave') and t.ve('você: oi'), t.tela())
+espera('sem chave ela reclama', vim.wait(5000, function() local s = t.tela() return s:find('ensaiei') or s:find('Claude') end, 40) and t.ve('você: oi'), t.tela())
 t.lua([[ABERTOS = { 'VS Code' }]])
 espera('ela flagra o VS Code aberto', vim.wait(9000, function() return t.lua([[local y = require('yandevim') return #y.abertos == 1 and y.estado.fala:find('VS Code') ~= nil and y.estado.voce == nil]]) end, 50) and t.ve('furiosa'), t.tela())
 t.lua([[ABERTOS = {} require('yandevim').olhar()]])
@@ -151,6 +153,36 @@ vim.wait(5000, function() return not t.lua([[return require('yandevim.claude').o
 t.rq('nvim_input', 'c'); vim.wait(300); t.rq('nvim_input', 'erro<CR>')
 espera('um erro da API aparece', t.ve('invalid x-api-key') and t.ve('conexão'), t.tela())
 t.fechar()
+
+-- Com o Claude Code instalado, ela usa o plano. Este `claude` é de mentira.
+vim.fn.mkdir(tmp .. '/bin')
+vim.fn.writefile({ '#!/bin/sh', 'd=' .. vim.fn.shellescape(tmp), 'm=$(cat)', '{ echo "chave=[$ANTHROPIC_API_KEY]"; for a in "$@"; do echo "$a" | tr "\\n" " "; echo; done; echo "msg=$m"; echo ---; } >> "$d/claude.txt"',
+  'case "$m" in *deslogar*) echo \'{"type":"result","is_error":true,"result":"Not logged in · Please run /login"}\'; exit 1;; esac',
+  [[echo '{"type":"system","subtype":"init"}']], [[echo '{"type":"stream_event","event":{"type":"message_start"}}']],
+  [[echo '{"type":"stream_event","event":{"type":"content_block_start","index":0,"content_block":{"type":"text","text":""}}}']],
+  [[echo '{"type":"stream_event","event":{"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"Pelo plano, meu bem."}}}']],
+  [[echo '{"type":"result","is_error":false,"result":"Pelo plano, meu bem."}']] }, tmp .. '/bin/claude')
+vim.uv.fs_chmod(tmp .. '/bin/claude', 493)
+local antes = #vim.fn.readfile(pedidos)
+t = abrir('chave-de-teste', nil, nil, sem_rival)
+espera('com o Claude Code ela fala pelo plano', t.ve('Pelo plano, meu bem.'), t.tela())
+vim.wait(5000, function() return not t.lua([[return require('yandevim.claude').ocupada]]) end, 40)
+t.rq('nvim_input', 'c'); vim.wait(300); t.rq('nvim_input', 'oi de novo<CR>')
+local usos
+vim.wait(8000, function()
+  local texto = table.concat(vim.fn.readfile(tmp .. '/claude.txt'), '\n') .. '\n'
+  usos = vim.split(texto, '\n---\n', { plain = true, trimempty = true })
+  return select(2, texto:gsub('\n%-%-%-\n', '')) == 2 -- os dois registros completos
+end, 40)
+espera('a persona termina direito', usos[1]:find('É a primeira vez que a pessoa abre o editor. \n--model', 1, true) or usos[1]:find('nenhum. \n--model', 1, true), usos[1])
+espera('sem a chave, sem ferramentas e sem configurações', usos[2] and usos[2]:find('chave=[]', 1, true) and usos[2]:find('--tools \n \n', 1, true) and usos[2]:find('--safe-mode', 1, true) and usos[2]:find('msg=oi de novo', 1, true), vim.inspect(usos))
+espera('a conversa continua', usos[2] and usos[1]:match('%-%-session%-id%s+(%S+)') == usos[2]:match('%-%-resume%s+(%S+)') and usos[2]:match('%-%-resume%s+(%S+)') ~= nil, vim.inspect(usos))
+vim.wait(5000, function() return not t.lua([[return require('yandevim.claude').ocupada]]) end, 40)
+t.rq('nvim_input', 'c'); vim.wait(300); t.rq('nvim_input', 'deslogar<CR>')
+espera('sem login ela reclama', vim.wait(5000, function() local s = t.tela() return s:find('ensaiei') or s:find('Claude') end, 40), t.tela())
+espera('e a API não é usada', #vim.fn.readfile(pedidos) == antes)
+t.fechar()
+vim.fn.writefile({ '#!/bin/sh', 'exit 1' }, tmp .. '/bin/claude')
 
 for _, tam in ipairs { { 80, 24 }, { 60, 20 }, { 120, 28 }, { 200, 60 } } do
   t = abrir('', tam[1], tam[2], com_rival)
