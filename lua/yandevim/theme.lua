@@ -1,4 +1,4 @@
---- The themes: one for each Yande and Modus Vivendi itself. All of them follow the idea of Modus Vivendi, by Protesilaos Stavrou:
+--- The themes: one for each Yandevim and Modus Vivendi itself. All of them follow the idea of Modus Vivendi, by Protesilaos Stavrou:
 --- an almost black flat background, white text and at least 7:1 of contrast. The accents are colors of its palette, chosen to suit each girl.
 --- test/all.lua checks the contrast. tools/terminals.lua generates the themes in terminals/ from here.
 local M = { ORDER = { 'redhead', 'neighbor', 'goth', 'modus' }, NAMES = { redhead = 'Redhead', neighbor = 'Neighbor', goth = 'Goth', modus = 'Modus Vivendi' } }
@@ -56,9 +56,9 @@ M.themes = {
   modus = {
     colors = {
       bg = '#000000', dim = '#1e1e1e', popup = '#0f0f0f', line = '#2f3849', region = '#4a4a4a', pick = '#2f447f', search = '#625a00',
-      paren = '#1f5f7f', goal = '#9d1f1f', on_goal = '#ffffff', note = '#2f3849', added = '#00381f', removed = '#4f1119',
+      paren = '#1f5f7f', goal = '#1640b0', threat = '#9d1f1f', on_goal = '#ffffff', note = '#2f3849', added = '#00381f', removed = '#4f1119',
       fg = '#ffffff', fg_dim = '#989898', fg_alt = '#c6daff', border = '#646464', bar = '#505050', bar_off = '#2d2d2d', fg_bar_off = '#bfbfbf',
-      accent = '#ff7f86', red = '#ff7f86', green = '#44bc44', yellow = '#d0bc00', blue = '#79a8ff', teal = '#6ae4b9',
+      accent = '#2fafff', red = '#ff7f86', green = '#44bc44', yellow = '#d0bc00', blue = '#79a8ff', teal = '#6ae4b9',
       keyword = '#b6a0ff', string = '#79a8ff', regexp = '#6ae4b9', comment = '#989898', constant = '#00bcff', fnname = '#feacd0',
       property = '#00d3d0', type = '#6ae4b9', builtin = '#f78fe7',
     },
@@ -107,7 +107,7 @@ function M.yande(c)
   hl('YandeTitle', accent, nil, bold)
   hl('YandeName', accent, nil, bold)
   hl('YandeText', c.fg)
-  hl('YandeThreat', c.on_goal, c.goal, bold)
+  hl('YandeThreat', c.on_goal, c.threat or c.goal, bold)
   hl('YandeYou', c.fg_dim, nil, { italic = true })
   hl('YandeKey', accent, nil, bold)
   hl('YandeDim', c.fg_dim)
