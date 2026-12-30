@@ -1,17 +1,19 @@
--- How Yande behaves.
+-- How Yandevim behaves.
 return {
-  name = 'Yande',
+  name = 'Yandevim',
   -- 'en', 'pt' or 'auto': what you picked on the homepage (key l) or the language of the system.
   -- `language` is for menus, keymaps and notices. `speech` is for what she says, the course and the practice.
   language = 'auto',
   speech = 'auto',
-  -- Which Yande: 'redhead', 'neighbor', 'goth' or 'auto', which is the one you picked on the homepage (key y).
+  -- Which Yandevim: 'redhead', 'neighbor', 'goth' or 'auto', which is the one you picked on the homepage (key y).
   girl = 'auto',
   -- The colors: 'redhead', 'neighbor', 'goth', 'modus' or 'auto', which is what you picked (key y, or :Theme). Any girl goes with any theme.
   theme = 'auto',
   -- Use the background of the terminal, for terminals that are transparent.
   transparent = false,
-  -- The characters of her drawing: 'octants' has more detail and needs Ghostty, kitty or foot. 'quadrants' works anywhere.
+  -- How she is drawn: 'image', smooth, needs Ghostty or kitty. 'text' uses colored characters and works anywhere. 'auto' looks at the terminal.
+  drawing = 'auto',
+  -- The characters of the 'text' drawing: 'octants' has more detail and needs Ghostty, kitty or foot. 'quadrants' works anywhere.
   blocks = 'auto',
   -- Who speaks for her:
   --   'claude' uses the Claude Code installed here, with your login and your plan limits
@@ -30,6 +32,9 @@ return {
   send_code = true,
   -- Blink, breathe and move her mouth.
   animate = true,
+  -- Using an arrow key makes her show up with the knife, until you use h, j, k or l. If you insist, the arrows stop working until you
+  -- open the editor again. While inserting text they always work. With false, she does not mind them.
+  arrows = true,
   -- Notice when another editor is open. She looks at the list of programs every 4 seconds.
   watch = true,
 }

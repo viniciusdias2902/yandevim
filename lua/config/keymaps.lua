@@ -8,7 +8,7 @@ local pick = Snacks.picker
 map('<Esc>', function()
   vim.cmd.nohlsearch()
   require('yandevim').close()
-end, ui("Clear the search highlight and close Yande's answer"))
+end, ui("Clear the search highlight and close Yandevim's answer"))
 
 -- Windows, without Ctrl-w
 map('<C-h>', '<C-w>h', ui('Window on the left'))

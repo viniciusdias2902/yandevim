@@ -1,6 +1,7 @@
---- The homepage: the title, Yande, what she says and the menu.
+--- The homepage: the title, Yandevim, what she says and the menu.
 local chat, speech, figure, screen = require('yandevim.chat'), require('yandevim.speech'), require('yandevim.figure'), require('yandevim.screen')
 local mood, rivals, context = require('yandevim.mood'), require('yandevim.rivals'), require('yandevim.context')
+local arrows = require('yandevim.arrows')
 local practice, records = require('yandevim.practice'), require('yandevim.records')
 local lang, settings, theme = require('yandevim.lang'), require('yandevim.settings'), require('yandevim.theme')
 local ui, her = lang.ui, lang.her
@@ -40,7 +41,7 @@ M.menu = {
   { 't', 'practice with her', function() practice.open() end },
   { 'v', 'Vim course with her', function() practice.open_course() end },
   { 'i', 'choose the AI', function() M.choose_ai() end },
-  { 'y', 'yande and theme', function() M.choose_girl() end },
+  { 'y', 'yandevim and theme', function() M.choose_girl() end },
   { 'l', 'language', function() M.choose_language() end },
   { 's', 'configuration', function() Snacks.picker.files({ cwd = vim.fn.stdpath('config') }) end },
   { 'q', 'quit', function() vim.cmd.quit() end },
@@ -74,10 +75,12 @@ end
 local function on_homepage() return M.buf ~= nil and api.nvim_buf_is_valid(M.buf) and vim.fn.bufwinid(M.buf) ~= -1 end
 
 function M.step()
-  local alive = M.buf and api.nvim_buf_is_valid(M.buf) or M.panel or practice.tab
-  if not alive then return M.stop() end
-  if not (M.panel or on_homepage() or practice.visible()) then return end
+  local alive = M.buf and api.nvim_buf_is_valid(M.buf) or M.panel or practice.tab or arrows.state
+  if not alive then figure.leave(); return M.stop() end
+  if not (M.panel or on_homepage() or practice.visible() or arrows.state) then return figure.idle() end
   figure.tick()
+  figure.prepare()
+  if not M.state then return arrows.draw() end -- a file opened directly: she is only visiting
   local saying = M.state.saying
   -- Text that only grew, such as the one from the API, goes on from where it was.
   if anim.text ~= saying then
@@ -186,6 +189,7 @@ end
 function M.draw()
   draw_panel()
   practice.draw()
+  arrows.draw()
   local buf = M.buf
   if not buf or not api.nvim_buf_is_valid(buf) then return end
   local win = vim.fn.bufwinid(buf)
@@ -287,7 +291,7 @@ function M.choose_ai(after)
   end)
 end
 
--- ── Which Yande and which theme ─────────────────────────────────────────────
+-- ── Which Yandevim and which theme ─────────────────────────────────────────────
 
 --- What is not fixed in lua/config/yande.lua.
 local function free(field, names)
@@ -330,7 +334,7 @@ function M.choose_girl(name)
   if not free('girl', figure.NAMES) then return M.choose_theme() end
   local function done(v) settings.save({ girl = v }) end
   if name then show_girl(name); return done(name) end
-  preview(ui('Which Yande'), figure.GIRLS, figure.girl(), function(v) return ui(figure.NAMES[v]) end, show_girl, function(v)
+  preview(ui('Which Yandevim'), figure.GIRLS, figure.girl(), function(v) return ui(figure.NAMES[v]) end, show_girl, function(v)
     done(v)
     vim.schedule(function() M.choose_theme() end)
   end)
@@ -478,7 +482,7 @@ function M.keymaps()
 end
 
 function M.setup(options)
-  M.options = vim.tbl_extend('force', { name = 'Yande', model = 'claude-opus-5-6', greet = true, animate = true, watch = true, provider = 'auto', send_code = true }, options or {})
+  M.options = vim.tbl_extend('force', { name = 'Yandevim', model = 'claude-opus-5-6', greet = true, animate = true, watch = true, provider = 'auto', send_code = true, arrows = true }, options or {})
   figure.animate = M.options.animate
   api.nvim_create_autocmd('ColorScheme', { callback = figure.colors })
   math.randomseed(vim.uv.hrtime() % 2 ^ 31)
@@ -488,10 +492,9 @@ function M.setup(options)
     local short = name:lower()
     vim.keymap.set('ca', short, function() return vim.fn.getcmdtype() == ':' and vim.fn.getcmdline() == short and name or short end, { expr = true })
   end
-  command('Yandevim', function() M.open() end, { desc = 'Opens the homepage' })
   for _, name in ipairs { 'Course', 'Curso' } do command(name, function(o) practice.open_course(o.args) end, { nargs = '?', desc = 'Opens the Vim course' }) end
   for _, name in ipairs { 'Practice', 'Treino' } do command(name, function() practice.open() end, { desc = 'Opens the practice' }) end
-  -- :Theme goth and :Tema gótica do the same. With no name, they open the list.
+  -- :Theme goth and :Tema gótica do the same. With no name, they open the list, and :Yandevim opens the homepage.
   local function named(command_name, names, f, extra)
     local function options_of() local l = {} for id, n in pairs(names) do l[#l + 1] = id; if ui(n):lower() ~= id then l[#l + 1] = ui(n):lower() end end return vim.list_extend(l, extra or {}) end
     command(command_name, function(o)
@@ -500,19 +503,26 @@ function M.setup(options)
       if vim.tbl_contains(extra or {}, wanted) then return f(wanted) end
       for id, n in pairs(names) do if wanted == id or wanted == n:lower() or wanted == ui(n):lower() then return f(id) end end
       vim.notify(ui('There is no such option: ') .. o.args, vim.log.levels.WARN)
-    end, { nargs = '?', desc = names == theme.NAMES and 'Changes the theme' or 'Changes the Yande', complete = function(start) return vim.tbl_filter(function(v) return vim.startswith(v, start) end, options_of()) end })
+    end, { nargs = '?', desc = names == theme.NAMES and 'Changes the theme' or 'Opens the homepage or, with a name, changes who is there', complete = function(start) return vim.tbl_filter(function(v) return vim.startswith(v, start) end, options_of()) end })
   end
   for _, name in ipairs { 'Theme', 'Tema' } do named(name, theme.NAMES, M.choose_theme, { 'auto' }) end
-  named('Yande', figure.NAMES, M.choose_girl)
+  named('Yandevim', figure.NAMES, function(girl) if girl then M.choose_girl(girl) else M.open() end end)
   M.keymaps()
   local group = api.nvim_create_augroup('yandevim', {})
   -- With nobody looking, she stops.
   api.nvim_create_autocmd('FocusLost', { group = group, callback = function() focused = false; M.stop() end })
   api.nvim_create_autocmd('FocusGained', { group = group, callback = function()
     focused = true
-    if M.panel or practice.tab or M.buf and api.nvim_buf_is_valid(M.buf) then M.animate() end
+    if M.panel or practice.tab or arrows.state or M.buf and api.nvim_buf_is_valid(M.buf) then M.animate() end
     if pending then local g = pending; pending = nil; notice(g[1], g[2]) end
   end })
+  arrows.setup({
+    options = M.options, on_homepage = on_homepage, speak = M.speak, draw = M.draw, animate = function() if focused then M.animate() end end,
+    on_screen = function() return M.panel ~= nil or on_homepage() or practice.visible() end,
+  })
+  -- What the terminal knew is gone after a pause or in another terminal, and on leaving it gets its memory back
+  api.nvim_create_autocmd({ 'VimResume', 'UIEnter' }, { group = group, callback = figure.colors })
+  api.nvim_create_autocmd('VimLeavePre', { group = group, callback = figure.leave })
   local from_stdin = false
   api.nvim_create_autocmd('StdinReadPre', { group = group, callback = function() from_stdin = true end })
   api.nvim_create_autocmd({ 'VimResized', 'WinResized' }, { group = group, callback = function() M.draw() end })

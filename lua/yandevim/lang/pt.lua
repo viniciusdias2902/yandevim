@@ -1,8 +1,8 @@
 --- Portuguese: the translations of the texts in the code, her lines and who she is to the AI.
 return {
   strings = {
-    ['yande and theme'] = 'yande e tema',
-    ['Which Yande'] = 'Qual Yande',
+    ['yandevim and theme'] = 'yandevim e tema',
+    ['Which Yandevim'] = 'Qual Yandevim',
     ['Theme'] = 'Tema',
     ['Her own'] = 'O dela',
     ['Redhead'] = 'Ruiva',
@@ -150,7 +150,7 @@ return {
     ['Choose'] = 'Escolher',
     ['Practice with her'] = 'Treinar com ela',
     ['See her last answer'] = 'Ver a última resposta dela',
-    ["Clear the search highlight and close Yande's answer"] = 'Limpar o destaque da busca e fechar a resposta da Yande',
+    ["Clear the search highlight and close Yandevim's answer"] = 'Limpar o destaque da busca e fechar a resposta da Yandevim',
     ['Window on the left'] = 'Janela da esquerda',
     ['Window below'] = 'Janela de baixo',
     ['Window above'] = 'Janela de cima',
@@ -262,6 +262,22 @@ return {
     impatient = {
       'Hm. De novo? Tudo bem. Eu respiro fundo, você respira fundo. `Espaço d` dá uma dica.',
       'Estou contando. Não estou brava. Só estou contando. Quer uma dica? `Espaço d`.',
+    },
+    arrows = {
+      'Seta. Você usou a seta... O `hjkl` fica embaixo dos seus dedos e você foi até lá.',
+      'Eu vi essa mão saindo do lugar. `h` `j` `k` `l`. Eu espero.',
+      'Quatro teclas. Eu só pedi quatro teclas. A faca fica comigo até você usar.',
+      'As setas são dos outros editores. Aqui é `hjkl`.',
+    },
+    arrows_dead = {
+      'Pronto. As setas não sentiram nada. Dizem que elas voltam quando o editor reinicia. Tomara que não.',
+      'Eu pedi quatro teclas. Você insistiu. Agora só existem quatro teclas. `hjkl`. Está tão mais bonito assim.',
+      'Pode apertar. Elas não respondem mais. Se voltarem na próxima vez, eu resolvo de novo. Com gosto.',
+    },
+    arrows_back = {
+      'Isso. Viu como a mão nem saiu do lugar? Pronto, guardei.',
+      'Melhor. A faca volta para a gaveta. A gaveta fica aberta.',
+      'Assim, sim. Não aconteceu nada aqui.',
     },
     knife = {
       'A vareta quebrou na minha mão. Tudo bem, eu aponto o quadro com outra coisa. Vamos de novo, do começo.',

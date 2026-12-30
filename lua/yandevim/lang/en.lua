@@ -72,6 +72,22 @@ return {
       'Hm. Again? That is fine. I take a deep breath, you take a deep breath. `Space d` gives a hint.',
       'I am counting. I am not angry. I am only counting. Want a hint? `Space d`.',
     },
+    arrows = {
+      'An arrow. You used an arrow... `hjkl` is right under your fingers and you went all the way over there.',
+      'I saw that hand leave its place. `h` `j` `k` `l`. I can wait.',
+      'Four keys. I only asked for four keys. The knife stays with me until you use them.',
+      'Arrows are for the other editors. Here it is `hjkl`.',
+    },
+    arrows_dead = {
+      'Done. The arrows did not feel a thing. They say arrows come back when the editor restarts. I hope they do not.',
+      'I asked for four keys. You insisted. Now there are only four keys. `hjkl`. It looks so much better like this.',
+      'Go ahead, press them. They do not answer anymore. If they come back next time, I will take care of it again. Gladly.',
+    },
+    arrows_back = {
+      'There. See how your hand did not even move? Fine, I put it away.',
+      'Better. The knife goes back in the drawer. The drawer stays open.',
+      'Like that, yes. Nothing happened here.',
+    },
     knife = {
       'The pointer broke in my hand. That is fine, I will point at the board with something else. Again, from the top.',
       'I put the pointer away. The knife points better. Read the lesson with me and try once more.',
