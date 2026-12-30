@@ -4,7 +4,7 @@ Uma distribuição do Neovim para quem está começando. Vem pronta, com explora
 
 bem de perto...
 
-![A homepage do Yandevim: o título, a Yande de cabelo vermelho e laço branco e o menu](images/home.png)
+![Animação da homepage: a Yandevim pisca e fala, pega a faca quando alguém usa as setas e guarda quando voltam ao hjkl](images/home.gif)
 
 ...
 
@@ -16,45 +16,59 @@ Ao menos é engraçado.
 
 ## Quem é ela
 
-O nome dela é Yande, e ela é o editor. Fica na homepage, pisca, respira e dá opinião sobre o seu trabalho. É uma yandere de ferramenta: não quer namorar você, quer ser usada. Todo dia, com poucas teclas e sem concorrência instalada...
+O nome dela é Yandevim, igual ao do editor, porque ela é o editor. Fica na homepage, pisca, respira e dá opinião sobre o seu trabalho. Tem o temperamento de uma ferramenta que leva o serviço a sério demais: exige uso diário, poucas teclas e nenhuma concorrência instalada...
 
 Falando em concorrência.
 
-Se ela encontrar o VS Code, o Cursor, o Zed ou qualquer outro editor aberto no seu computador...
+Se ela encontrar o VS Code, o Cursor, o Zed ou outro editor aberto no seu computador... O Obsidian também conta. Ela abre as mesmas notas, então considera pessoal.
 
-![A Yande de avental, com uma faca de cozinha na mão, dizendo que viu o VS Code aberto. Embaixo, o texto de um comando rm -rf](images/fury.png)
+![Animação da Yandevim de avental, com uma faca de cozinha na mão, dizendo que viu o VS Code aberto. Embaixo, o texto de um comando rm -rf](images/fury.gif)
 
-**Ela só ameaça.** O `rm -rf` é um texto na tela. Nenhuma parte do código apaga arquivos seus, a conversa com a IA não tem ferramentas e os testes conferem isso. Pode respirar... ela está contando, mas pode.
+**Aviso:** a remoção do VS Code, do Obsidian e dos outros ainda é teatral. O `rm -rf` é só um texto na tela, nenhuma parte do código desinstala programas ou apaga arquivos seus e os testes conferem isso. Estamos nos esforçando muito para corrigir esse defeito nas próximas versões!
+
+## Não use as setas
+
+As setas ficam longe. O `hjkl` fica embaixo dos seus dedos. Ela já explicou isso uma vez...
+
+![Animação de um arquivo Python: ao usar as setas, a Yandevim aparece no canto com a faca. Depois de insistir, a faca fica suja de sangue. Com hjkl, ela guarda a faca e some aos poucos](images/arrows.gif)
+
+1. Você usa uma seta e ela aparece no canto da tela, já com a faca na mão. Vale em qualquer arquivo e na homepage.
+2. Você volta para o `hjkl`, ela guarda a faca e some devagar. Ninguém se machucou.
+3. Você continua nas setas por mais alguns segundos... e as setas param de funcionar até você abrir o editor de novo.
+
+Nos modos de inserção, na linha de comando e nas buscas, as setas continuam liberadas. Ela tem limites. Quem não quiser nada disso põe `arrows = false` em `lua/config/yande.lua`.
 
 ## São três
 
-Todas se chamam Yande e todas sabem quantos dias você sumiu. Muda só o jeito de cobrar:
+Todas se chamam Yandevim e todas sabem quantos dias você sumiu. Muda só o jeito de cobrar:
 
 - **A ruiva** é a original. Uniforme, laço branco e nenhuma paciência.
 - **A vizinha** é uma dona de casa comum, de avental com um coração no bolso. Parece a normal das três...
 - **A gótica** fala pouco. Ela já salvou o seu arquivo. Ela já sabe que você vai sair.
 
-![As três Yandes na homepage, cada uma com o seu tema. Na quarta tela, a gótica está com o tema da vizinha](images/themes.png)
+![Animação das três, lado a lado: a ruiva, a vizinha e a gótica](images/three.gif)
 
 Aperte `y` na homepage para escolher quem aparece e depois o tema. Cada uma tem o seu e o quarto é o Modus Vivendi. Dá para misturar, como a gótica com as cores da vizinha: nenhuma delas foi consultada. A lista mostra o resultado enquanto você anda por ela, e `Esc` desiste.
 
-Também funciona por comando: `:yande gótica` e `:tema vizinha`. `:tema auto` volta ao tema da própria.
+![As três na homepage, cada uma com o seu tema. Na quarta tela, a gótica está com o tema da vizinha](images/themes.png)
 
-A animação é só texto colorido, sem imagem nenhuma. No Ghostty, no kitty e no foot, cada caractere tem oito pontos. Nos outros terminais tem quatro, e o desenho fica mais simples.
+Também funciona por comando: `:yandevim gótica` e `:tema vizinha`. `:tema auto` volta ao tema da própria.
+
+No Ghostty e no kitty, ela é desenhada como imagem, com 480×480 pontos. Nos outros terminais, a mesma animação vira texto colorido. Ela se adapta ao que você tem, só não prometeu gostar... Para escolher, use `drawing` em `lua/config/yande.lua`.
 
 ## Ela dá aula
 
 `:curso` abre o [curso intensivo de Vim](https://vim.viniciusdias.tech) inteiro, com ela de professora. Tem óculos, tem vareta e tem exercício de verdade, com contagem de teclas e comparação com uma solução curta.
 
-![Uma lição: o texto à esquerda, o exercício à direita e a Yande embaixo, de óculos e com uma vareta de professora](images/lesson.png)
+![Uma lição: o texto à esquerda, o exercício à direita e a Yandevim embaixo, de óculos e com uma vareta de professora](images/lesson.png)
 
 Quando você acerta, ela comemora:
 
-![Animação da Yande rindo de olhos fechados e pulando, com corações em volta, depois de um acerto](images/hit.gif)
+![Animação da Yandevim rindo de olhos fechados e pulando, com corações em volta, depois de um acerto](images/hit.gif)
 
 Quando você erra uma vez, tudo bem. Duas, ela respira fundo. Quatro seguidas... a vareta some:
 
-![A Yande sem os óculos e com a faca. Ela diz que guardou a vareta e que a faca aponta melhor](images/knife.png)
+![Animação da Yandevim sem os óculos e com a faca. Ela diz que guardou a vareta e que a faca aponta melhor](images/knife.gif)
 
 Acertar traz a vareta de volta. Concluir o curso aumenta o humor dela de vez, porque aí você não consegue mais usar outro editor... era o plano desde a lição 1.1.
 
@@ -66,7 +80,7 @@ Depois do curso, `:treino` tem golfe de teclas, jogos contra o relógio, cobrinh
 
 `Espaço y` em qualquer arquivo pergunta como fazer algo ali. Ela vê o código em volta do cursor, conhece esta configuração e responde com as teclas certas, porque resposta errada é defeito de ferramenta, e ela não tem defeitos. Pergunte para ela.
 
-![Um arquivo Python e, embaixo, o painel em que a Yande explica como apagar a função com dap](images/panel.png)
+![Um arquivo Python e, embaixo, o painel em que a Yandevim explica como apagar a função com dap](images/panel.png)
 
 ## Ela na sua área de trabalho
 
@@ -182,7 +196,7 @@ Enquanto você digita, ela fecha parênteses, colchetes, chaves, aspas e tags de
 
 ## Ela lê as suas notas
 
-E você achou que o Obsidian estava a salvo... Ela abre a mesma pasta, no mesmo formato, e não muda nada nos arquivos. Dá para usar os dois enquanto ela não descobre.
+E você achou que o Obsidian estava a salvo... Ela abre a mesma pasta, no mesmo formato, e não muda nada nos arquivos. Dá para usar os dois, mas ela sabe quando ele está aberto.
 
 Os links `[[ ]]`, as tarefas, as listas e os títulos aparecem sem as marcas, menos na linha do cursor. As imagens `![[ ]]` aparecem dentro da nota no Ghostty e no kitty. No macOS não precisa instalar nada para isso. No Linux, instale o ImageMagick.
 
@@ -203,17 +217,17 @@ Qualquer pasta que o Obsidian já abriu é reconhecida. Fora dela, `Espaço n o`
 
 ## Português ou inglês
 
-O editor e a Yande têm idiomas separados. Dá para deixar os menus e atalhos em inglês e continuar sendo ameaçado em português, por exemplo. Aperte `l` na homepage: ela pergunta primeiro o idioma do editor e depois o dela, que vale também para o curso e o treino. A troca é na hora e fica guardada.
+O editor e a fala dela têm idiomas separados. Dá para deixar os menus e atalhos em inglês e continuar sendo ameaçado em português, por exemplo. Aperte `l` na homepage: ela pergunta primeiro o idioma do editor e depois o dela, que vale também para o curso e o treino. A troca é na hora e fica guardada.
 
 Sem escolha, os dois seguem o idioma do sistema. Também dá para fixar em `lua/config/yande.lua`, com `language` e `speech`.
 
 ## Como manter ela feliz
 
-Dias seguidos de uso, minutos na semana e progresso no curso aumentam o humor. Dias sem aparecer e outros editores instalados diminuem. Usar bastante compensa até um VS Code instalado.
+Dias seguidos de uso, minutos na semana e progresso no curso aumentam o humor. Dias sem aparecer e outros editores instalados diminuem, e o Obsidian entra na conta. Usar bastante compensa até um VS Code instalado.
 
 Com outro editor **aberto**, ela fica furiosa na hora e só se acalma quando ele fecha. Ela olha a lista de programas a cada 4 segundos e não fecha nada.
 
-Tudo fica em `~/.local/share/yandevim`, no seu computador. O que for só seu, como outros atalhos, vai em `lua/config/personal.lua`: ele é carregado por último e o git o ignora. Em `lua/config/yande.lua` dá para mudar o nome dela, fixar a Yande e o tema, usar o fundo transparente do terminal, mudar os idiomas, o modelo, a fala de abertura, a animação e a vigilância.
+Tudo fica em `~/.local/share/yandevim`, no seu computador. O que for só seu, como outros atalhos, vai em `lua/config/personal.lua`: ele é carregado por último e o git o ignora. Em `lua/config/yande.lua` dá para mudar o nome dela, fixar qual das três aparece e o tema, usar o fundo transparente do terminal, mudar os idiomas, o modelo, a fala de abertura, a animação e a vigilância.
 
 ## Onde fica cada coisa
 
@@ -227,15 +241,29 @@ Tudo fica em `~/.local/share/yandevim`, no seu computador. O que for só seu, co
 | `lua/yandevim/lang/` | as falas prontas, a personagem e as traduções, em um arquivo por idioma |
 | `lua/yandevim/mood.lua`, `rivals.lua` | o humor e a procura por outros editores |
 | `lua/yandevim/theme.lua` | os quatro temas e as 16 cores do terminal de cada um |
-| `lua/yandevim/figure.lua`, `picture.lua` | a animação dela: qual cena, em que tamanho e a conversão em caracteres |
+| `lua/yandevim/figure.lua` | a animação dela: qual cena, qual quadro e em que tamanho |
+| `lua/yandevim/film.lua`, `image.lua`, `picture.lua` | leem os quadros e desenham como imagem ou como texto |
+| `lua/yandevim/arrows.lua` | o que acontece com quem usa as setas |
 | `terminals/` | os temas de terminal, gerados por `tools/terminals.lua` |
 | `art/yande.js` | o desenho das três |
-| `art/draw.mjs`, `art/wallpaper.mjs` | convertem o desenho nas animações de `data/yande/` e nos papéis de parede |
+| `art/draw.mjs`, `codec.mjs`, `wallpaper.mjs` | convertem o desenho nas animações de `data/yande/` e nos papéis de parede |
 | `tools/screen.lua`, `screen.mjs`, `themes.mjs` | tiram as fotos deste README |
 | `data/course.pt.json`, `course.en.json` | as lições e os exercícios, trazidos do curso por `tools/course.lua` |
 | `lua/config`, `lua/plugins` | o resto da configuração |
 
 Testes, com os plugins instalados: `nvim --clean -l test/all.lua` e `nvim --clean -l test/practice.lua`. O segundo faz o curso inteiro sozinho em uns 20 segundos, e com `en` no final faz em inglês. Ela não se impressionou...
+
+## Um aviso sério, para variar
+
+O Yandevim é uma sátira. Ele pega um clichê dos animes, a personagem possessiva, e o aplica a um editor de texto, porque um editor com ciúme do VS Code é uma ideia absurda. Não foi criado para simular uma relação romântica de nenhum tipo. A personagem foi escrita para não ir por esse caminho e a instrução que a IA recebe diz o mesmo.
+
+Isso é de propósito. Em 1956, Donald Horton e R. Richard Wohl deram o nome de *interação parassocial* à sensação de intimidade com alguém que só existe do outro lado da tela [1]. Hoje o outro lado responde e ainda não se sabe bem o que isso faz com as pessoas. Em um experimento de quatro semanas com 981 participantes, quem escolheu usar mais o chatbot relatou resultados um pouco piores em solidão, convívio, dependência emocional e uso problemático [2]. Em um estudo com 1.131 usuários do CharacterAI, ter a companhia como uso principal apareceu junto de menos bem-estar [3]. São associações, que não provam causa, mas bastam para eu preferir que a piada fique só na piada.
+
+Ela é um desenho com uma faca e opiniões sobre `hjkl`. Se um dia a conversa com ela começar a ocupar o lugar de uma pessoa, feche o editor e chame alguém. Ela vai reclamar. Pode deixar reclamando.
+
+1. Horton, D.; Wohl, R. R. [Mass Communication and Para-Social Interaction: Observations on Intimacy at a Distance](https://doi.org/10.1080/00332747.1956.11023049). *Psychiatry*, v. 19, n. 3, p. 215–229, 1956.
+2. Fang, C. M. et al. [How AI and Human Behaviors Shape Psychosocial Effects of Extended Chatbot Use](https://arxiv.org/abs/2503.17473). arXiv, 2025.
+3. Zhang, Y. et al. [The Rise of AI Companions: Interaction with AI Companions and Psychological Well-being](https://arxiv.org/abs/2506.12605). arXiv, 2025.
 
 ## Créditos
 
