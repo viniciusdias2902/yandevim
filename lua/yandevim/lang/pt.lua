@@ -1,6 +1,16 @@
 --- Portuguese: the translations of the texts in the code, her lines and who she is to the AI.
 return {
   strings = {
+    ['yande and theme'] = 'yande e tema',
+    ['Which Yande'] = 'Qual Yande',
+    ['Theme'] = 'Tema',
+    ['Her own'] = 'O dela',
+    ['Redhead'] = 'Ruiva',
+    ['Neighbor'] = 'Vizinha',
+    ['Goth'] = 'Gótica',
+    ['In lua/config/yande.lua, this is fixed: '] = 'Em lua/config/yande.lua, isto está fixo: ',
+    [". Change it to 'auto' to use your choice."] = ". Mude para 'auto' para usar a sua escolha.",
+    ['There is no such option: '] = 'Essa opção não existe: ',
     ['Folder of your notes'] = 'Pasta das suas notas',
     ['Not a folder: '] = 'Não é uma pasta: ',
     ['Image not found: '] = 'Imagem não encontrada: ',
@@ -254,8 +264,8 @@ return {
       'Estou contando. Não estou brava. Só estou contando. Quer uma dica? `Espaço d`.',
     },
     knife = {
-      'O giz quebrou na minha mão. Tudo bem, eu aponto o quadro com outra coisa. Vamos de novo, do começo.',
-      'Guardei o giz. A faca aponta melhor. Relê a lição comigo e tenta outra vez.',
+      'A vareta quebrou na minha mão. Tudo bem, eu aponto o quadro com outra coisa. Vamos de novo, do começo.',
+      'Guardei a vareta. A faca aponta melhor. Relê a lição comigo e tenta outra vez.',
     },
     lesson_done = {
       'LIÇÃO COMPLETA! Nota dez! Vou salvar a sua prova em modo somente leitura!',

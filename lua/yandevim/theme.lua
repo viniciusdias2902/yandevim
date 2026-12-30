@@ -1,23 +1,84 @@
---- The Yandere theme: the idea of Modus Vivendi (flat dark background and high contrast) in red.
---- All text has a contrast of at least 7:1 with the background. test/all.lua checks it.
-local M = {}
+--- The themes: one for each Yande and Modus Vivendi itself. All of them follow the idea of Modus Vivendi, by Protesilaos Stavrou:
+--- an almost black flat background, white text and at least 7:1 of contrast. The accents are colors of its palette, chosen to suit each girl.
+--- test/all.lua checks the contrast. tools/terminals.lua generates the themes in terminals/ from here.
+local M = { ORDER = { 'redhead', 'neighbor', 'goth', 'modus' }, NAMES = { redhead = 'Redhead', neighbor = 'Neighbor', goth = 'Goth', modus = 'Modus Vivendi' } }
 
-M.colors = {
-  bg = '#140508', dim = '#230d12', popup = '#1b080c', line = '#38131b', region = '#5c1f2b', pick = '#6b1c2c', search = '#7d2036',
-  paren = '#8f2a44', goal = '#a3001e', on_goal = '#ffffff', note = '#331019', added = '#12290f', removed = '#4a0a14',
-  fg = '#ffeeee', fg_dim = '#bd9a9f', fg_alt = '#ffc9c4', border = '#7a4650', bar = '#6d1426', bar_off = '#2b1117', fg_bar_off = '#c2a0a5',
-  red = '#ff7a85', green = '#8fc98a', yellow = '#f0b45c', blue = '#f5a3c0', teal = '#e8b9a0',
-  keyword = '#ff7a85', string = '#f2b48c', regexp = '#f0b45c', comment = '#bd9a9f', constant = '#ff9fb8', fnname = '#ffc2a8',
-  property = '#f0c5cc', type = '#f5a3c0', builtin = '#ff8f6b',
+--- With true, the background is the one of the terminal, which may be transparent.
+M.transparent = false
+
+M.themes = {
+  redhead = {
+    colors = {
+      bg = '#0a0203', dim = '#1f1214', popup = '#12070a', line = '#33161c', region = '#57212c', pick = '#651b2b', search = '#73202f',
+      paren = '#8a2740', goal = '#9d1f1f', on_goal = '#ffffff', note = '#2e1318', added = '#00381f', removed = '#4f1119',
+      fg = '#ffffff', fg_dim = '#b7a7a9', fg_alt = '#ffd0cc', border = '#6d454b', bar = '#5e1a28', bar_off = '#2b1a1d', fg_bar_off = '#b9a5a8',
+      accent = '#ff7f86', red = '#ff7f86', green = '#88ca9f', yellow = '#fec43f', blue = '#feacd0', teal = '#dfaf7a',
+      keyword = '#ff7f86', string = '#dfaf7a', regexp = '#fec43f', comment = '#b7a7a9', constant = '#feacd0', fnname = '#ff9580',
+      property = '#f0c5cc', type = '#d09dc0', builtin = '#ff8f6b',
+    },
+    -- The 16 colors of a terminal, in ANSI order.
+    ansi = {
+      '#1f1214', '#ff7f86', '#88ca9f', '#dfaf7a', '#82b0ec', '#feacd0', '#9ac8e0', '#d9cccd',
+      '#978689', '#ff9580', '#9cd6b0', '#fec43f', '#c6daff', '#f0b9d4', '#bfe3e6', '#ffffff',
+    },
+    cursor = '#ff5f59',
+  },
+  neighbor = {
+    colors = {
+      bg = '#090502', dim = '#1f1813', popup = '#120c07', line = '#33251a', region = '#523826', pick = '#623628', search = '#6e4420',
+      paren = '#7f4a2f', goal = '#8f2f2a', on_goal = '#ffffff', note = '#2f2216', added = '#1c3512', removed = '#4f1119',
+      fg = '#ffffff', fg_dim = '#b5a99d', fg_alt = '#ffe2c0', border = '#6f5a48', bar = '#5a3524', bar_off = '#2b221b', fg_bar_off = '#bcae9f',
+      accent = '#ffa28f', red = '#ff7f86', green = '#9cbd6f', yellow = '#fec43f', blue = '#dfaf7a', teal = '#88ca9f',
+      keyword = '#ffa28f', string = '#9cbd6f', regexp = '#fec43f', comment = '#b5a99d', constant = '#feacd0', fnname = '#f3c98b',
+      property = '#ecd9bd', type = '#dfaf7a', builtin = '#ff9580',
+    },
+    ansi = {
+      '#1f1813', '#ff7f86', '#9cbd6f', '#dfaf7a', '#82b0ec', '#ffa28f', '#88ca9f', '#dcd0c2',
+      '#96897c', '#ff9580', '#b5d389', '#fec43f', '#c6daff', '#feacd0', '#a8dcbb', '#ffffff',
+    },
+    cursor = '#ff9580',
+  },
+  goth = {
+    colors = {
+      bg = '#05030b', dim = '#17141f', popup = '#0c0914', line = '#241d38', region = '#3d2f5c', pick = '#432c72', search = '#4f2f7a',
+      paren = '#613a8f', goal = '#5b2f96', on_goal = '#ffffff', note = '#1f1833', added = '#00382a', removed = '#4f1131',
+      fg = '#ffffff', fg_dim = '#aca7ba', fg_alt = '#ddd0ff', border = '#585070', bar = '#3a2a5c', bar_off = '#221d2e', fg_bar_off = '#aea8bf',
+      accent = '#b6a0ff', red = '#ff7f9f', green = '#6ae4b9', yellow = '#d2b580', blue = '#79a8ff', teal = '#9ac8e0',
+      keyword = '#b6a0ff', string = '#79a8ff', regexp = '#f78fe7', comment = '#aca7ba', constant = '#9ac8e0', fnname = '#feacd0',
+      property = '#cfc6f0', type = '#caa6df', builtin = '#f78fe7',
+    },
+    ansi = {
+      '#17141f', '#ff7f9f', '#6ae4b9', '#d2b580', '#79a8ff', '#b6a0ff', '#9ac8e0', '#cfcad9',
+      '#8b8499', '#ff9ab3', '#93efcf', '#f0d59f', '#a5c3ff', '#f78fe7', '#bfe3f2', '#ffffff',
+    },
+    cursor = '#b6a0ff',
+  },
+  modus = {
+    colors = {
+      bg = '#000000', dim = '#1e1e1e', popup = '#0f0f0f', line = '#2f3849', region = '#4a4a4a', pick = '#2f447f', search = '#625a00',
+      paren = '#1f5f7f', goal = '#9d1f1f', on_goal = '#ffffff', note = '#2f3849', added = '#00381f', removed = '#4f1119',
+      fg = '#ffffff', fg_dim = '#989898', fg_alt = '#c6daff', border = '#646464', bar = '#505050', bar_off = '#2d2d2d', fg_bar_off = '#bfbfbf',
+      accent = '#ff7f86', red = '#ff7f86', green = '#44bc44', yellow = '#d0bc00', blue = '#79a8ff', teal = '#6ae4b9',
+      keyword = '#b6a0ff', string = '#79a8ff', regexp = '#6ae4b9', comment = '#989898', constant = '#00bcff', fnname = '#feacd0',
+      property = '#00d3d0', type = '#6ae4b9', builtin = '#f78fe7',
+    },
+    ansi = {
+      '#1e1e1e', '#ff7f86', '#44bc44', '#d0bc00', '#79a8ff', '#feacd0', '#00d3d0', '#d0d0d0',
+      '#8a8a8a', '#ff9580', '#88ca9f', '#fec43f', '#b6a0ff', '#f78fe7', '#6ae4b9', '#ffffff',
+    },
+    cursor = '#ffffff',
+  },
 }
 
---- The 16 colors of a terminal, in ANSI order. Blue and cyan are the steel of the knife.
---- tools/terminals.lua generates the themes in terminals/ from here.
-M.ansi = {
-  '#230d12', '#ff7a85', '#8fc98a', '#f0b45c', '#a9b8dc', '#f5a3c0', '#9ccbd0', '#e8cdd1',
-  '#a98389', '#ff9ea6', '#aadda5', '#ffcf85', '#c9d4ee', '#ffc2d6', '#bfe3e6', '#fff6f6',
-}
-M.cursor = '#ff1f3a'
+--- The theme in use and what was chosen: a name or 'auto', which is the one of the girl on screen.
+function M.choice()
+  local fixed = require('config.yande').theme
+  local v = M.themes[fixed] and fixed or require('yandevim.settings').read().theme
+  return M.themes[v] and v or 'auto'
+end
+function M.resolve(choice)
+  return M.themes[choice] and choice or require('yandevim.figure').girl()
+end
 
 --- The closest of the 256 colors, for terminals without 24-bit color.
 local function cterm(hex)
@@ -42,17 +103,17 @@ end
 
 --- The homepage, the panel, the course and the practice. For another theme, call it with its colors after loading it.
 function M.yande(c)
-  local hl, bold, under = M.hl, { bold = true }, { underline = true }
-  hl('YandeTitle', c.red, nil, bold)
-  hl('YandeName', c.red, nil, bold)
+  local hl, bold, under, accent = M.hl, { bold = true }, { underline = true }, c.accent or c.red
+  hl('YandeTitle', accent, nil, bold)
+  hl('YandeName', accent, nil, bold)
   hl('YandeText', c.fg)
   hl('YandeThreat', c.on_goal, c.goal, bold)
   hl('YandeYou', c.fg_dim, nil, { italic = true })
-  hl('YandeKey', c.red, nil, bold)
+  hl('YandeKey', accent, nil, bold)
   hl('YandeDim', c.fg_dim)
-  hl('YandeHeart', c.red)
+  hl('YandeHeart', accent)
   hl('YandeCode', c.yellow, c.dim, bold)
-  hl('YandeBorder', c.red)
+  hl('YandeBorder', accent)
   hl('YandeOk', c.green, nil, bold)
   hl('YandeHint', c.blue)
   hl('YandeSection', c.fg_alt, nil, bold)
@@ -68,25 +129,28 @@ function M.yande(c)
   hl('YandeModeC', c.bg, c.yellow, bold)
   hl('YandeRight', c.green, c.added)
   hl('YandeWrong', c.fg_alt, c.removed)
-  hl('YandeShine', '#ffffff', c.fg_alt)
 end
 
-function M.load()
+--- Paints everything. With no name, the theme that was chosen.
+function M.load(name)
+  M.current = M.themes[name] and name or M.resolve(M.choice())
+  local theme = M.themes[M.current]
   vim.o.background = 'dark'
   vim.cmd('highlight clear')
   vim.g.colors_name = 'yandere'
-  local c, hl, bold, under = M.colors, M.hl, { bold = true }, { underline = true }
+  local c, hl, bold, under = theme.colors, M.hl, { bold = true }, { underline = true }
 
-  for i, color in ipairs(M.ansi) do vim.g['terminal_color_' .. i - 1] = color end
-  hl('Normal', c.fg, c.bg)
+  for i, color in ipairs(theme.ansi) do vim.g['terminal_color_' .. i - 1] = color end
+  local clear = M.transparent
+  hl('Normal', c.fg, not clear and c.bg or nil)
   hl('NormalFloat', c.fg, c.popup)
   hl('FloatBorder', c.fg_dim, c.popup)
   hl('FloatTitle', c.fg_alt, c.popup, bold)
   hl('WinSeparator', c.border)
   hl('CursorLine', nil, c.line)
   hl('CursorLineNr', c.fg, c.line, bold)
-  hl('LineNr', c.fg_dim, c.dim)
-  hl('SignColumn', nil, c.dim)
+  hl('LineNr', c.fg_dim, not clear and c.dim or nil)
+  hl('SignColumn', nil, not clear and c.dim or nil)
   hl('Folded', c.fg_dim, c.dim)
   hl('Visual', nil, c.region)
   hl('Search', c.fg, c.search)
@@ -104,6 +168,7 @@ function M.load()
   hl('Question', c.blue)
   hl('MoreMsg', c.teal)
   hl('ModeMsg', c.fg)
+  hl('Cursor', c.bg, theme.cursor)
   hl('ErrorMsg', c.red)
   hl('WarningMsg', c.yellow)
   hl('StatusLine', c.fg, c.bar)
@@ -150,9 +215,15 @@ function M.load()
   end
   M.yande(c)
   hl('SnacksPickerDir', c.fg_dim)
-  hl('SnacksPickerMatch', c.red, nil, bold)
+  hl('SnacksPickerMatch', c.accent, nil, bold)
   hl('SnacksIndent', c.dim)
   hl('SnacksIndentScope', c.border)
+end
+
+--- Changes the theme right away, without saving. figure.lua hears ColorScheme and redoes her colors.
+function M.use(name)
+  M.load(name)
+  vim.api.nvim_exec_autocmds('ColorScheme', { pattern = 'yandere' })
 end
 
 return M

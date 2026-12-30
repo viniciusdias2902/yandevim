@@ -2,7 +2,7 @@
 local chat, speech, figure, screen = require('yandevim.chat'), require('yandevim.speech'), require('yandevim.figure'), require('yandevim.screen')
 local mood, rivals, context = require('yandevim.mood'), require('yandevim.rivals'), require('yandevim.context')
 local practice, records = require('yandevim.practice'), require('yandevim.records')
-local lang, settings = require('yandevim.lang'), require('yandevim.settings')
+local lang, settings, theme = require('yandevim.lang'), require('yandevim.settings'), require('yandevim.theme')
 local ui, her = lang.ui, lang.her
 local api = vim.api
 local M = { options = {}, buf = nil, running = {} }
@@ -40,6 +40,7 @@ M.menu = {
   { 't', 'practice with her', function() practice.open() end },
   { 'v', 'Vim course with her', function() practice.open_course() end },
   { 'i', 'choose the AI', function() M.choose_ai() end },
+  { 'y', 'yande and theme', function() M.choose_girl() end },
   { 'l', 'language', function() M.choose_language() end },
   { 's', 'configuration', function() Snacks.picker.files({ cwd = vim.fn.stdpath('config') }) end },
   { 'q', 'quit', function() vim.cmd.quit() end },
@@ -125,12 +126,11 @@ end
 -- ── Panel ───────────────────────────────────────────────────────────────────
 -- Her face and the answer, over the code. The cursor stays in the file.
 
-local FACE = figure.FACE
-
 local function draw_panel()
   local p = M.panel
   if not p then return end
   if not api.nvim_win_is_valid(p.win) then M.panel = nil return end
+  local FACE = figure.size('face', 14)
   local with_face = vim.o.columns >= 80 and vim.o.lines >= FACE.height + 8
   local width = math.min(62, vim.o.columns - 6 - (with_face and FACE.width + 2 or 0))
   local right = {}
@@ -191,9 +191,11 @@ function M.draw()
   local win = vim.fn.bufwinid(buf)
   if win == -1 then return end
   local W, H = api.nvim_win_get_width(win), api.nvim_win_get_height(win)
-  local T = figure.WHOLE
-  local with_figure = W >= T.width + 4 + 36 and H >= T.height
-  local with_title = W >= 68 and H >= #TITLE + 2 + (with_figure and T.height or #M.menu + 8)
+  -- As big as it fits next to the text. The menu needs 22 lines, and the title only shows if there are some left.
+  local LEAST = #M.menu + 8
+  local with_title = W >= 68 and H >= #TITLE + 2 + LEAST
+  local T = figure.fit('whole', W - 4 - 36, math.min(40, H - (with_title and #TITLE + 2 or 0)), LEAST)
+  local with_figure = T ~= nil
   local spare = H - (with_title and #TITLE + 1 or 0)
   local width = math.min(TEXT_WIDTH, W - 2 - (with_figure and T.width + 4 or 0))
   local right = column(width, with_figure and T.height or math.min(spare, #M.menu + 8))
@@ -205,7 +207,7 @@ function M.draw()
   end
   local block = width + (with_figure and T.width + 4 or 0)
   local indent = (' '):rep(math.max(0, math.floor((W - block) / 2)))
-  local drawing = with_figure and figure.lines(M.mood_now(), M.speaking()) or {}
+  local drawing = with_figure and figure.lines(M.mood_now(), M.speaking(), T) or {}
   for i = 1, math.max(#right, #drawing) do
     local line = { { indent } }
     if with_figure then
@@ -282,6 +284,55 @@ function M.choose_ai(after)
       if chat.NAMES[M.options.provider] then vim.notify(ui("In lua/config/yande.lua, `provider` is fixed to '") .. M.options.provider .. ui("'. Change it to 'auto' to use your choice."), vim.log.levels.WARN) end
     end
     if after then after() end
+  end)
+end
+
+-- ── Which Yande and which theme ─────────────────────────────────────────────
+
+--- What is not fixed in lua/config/yande.lua.
+local function free(field, names)
+  if not names[require('config.yande')[field]] then return true end
+  vim.notify(ui('In lua/config/yande.lua, this is fixed: ') .. field .. ui(". Change it to 'auto' to use your choice."), vim.log.levels.WARN)
+end
+
+--- A list that already shows each item while the cursor passes over it. Without a choice, everything goes back.
+local function preview(prompt, list, current, label, show, done)
+  -- The one in use comes first, so opening the list changes nothing
+  list = vim.list_extend({ current }, vim.tbl_filter(function(v) return v ~= current end, list))
+  vim.ui.select(list, {
+    prompt = prompt, format_item = function(v) return label(v) .. (v == current and ui('  (in use)') or '') end,
+    snacks = { on_change = function(_, item) if item then show(item.item) end end },
+  }, function(v)
+    show(v or current)
+    if v then done(v) end
+  end)
+end
+
+local function show_girl(girl)
+  figure.use(girl)
+  if theme.choice() == 'auto' and theme.current ~= girl then theme.use(girl) end
+  M.draw()
+end
+local function show_theme(choice) theme.use(theme.resolve(choice)); M.draw() end
+
+--- Chooses the theme. 'auto' is the one of the girl on screen, and any other one goes with any girl.
+function M.choose_theme(name)
+  if not free('theme', theme.NAMES) then return end
+  local function done(v) settings.save({ theme = v }) end
+  if name then show_theme(name); return done(name) end
+  preview(ui('Theme'), vim.list_extend({ 'auto' }, theme.ORDER), theme.choice(), function(v)
+    return v == 'auto' and ui('Her own') .. ' (' .. ui(theme.NAMES[figure.girl()]) .. ')' or ui(theme.NAMES[v])
+  end, show_theme, done)
+end
+
+--- Chooses who appears and then the theme.
+function M.choose_girl(name)
+  if not free('girl', figure.NAMES) then return M.choose_theme() end
+  local function done(v) settings.save({ girl = v }) end
+  if name then show_girl(name); return done(name) end
+  preview(ui('Which Yande'), figure.GIRLS, figure.girl(), function(v) return ui(figure.NAMES[v]) end, show_girl, function(v)
+    done(v)
+    vim.schedule(function() M.choose_theme() end)
   end)
 end
 
@@ -429,7 +480,6 @@ end
 function M.setup(options)
   M.options = vim.tbl_extend('force', { name = 'Yande', model = 'claude-opus-5-6', greet = true, animate = true, watch = true, provider = 'auto', send_code = true }, options or {})
   figure.animate = M.options.animate
-  figure.colors()
   api.nvim_create_autocmd('ColorScheme', { callback = figure.colors })
   math.randomseed(vim.uv.hrtime() % 2 ^ 31)
   -- Neovim only accepts commands that start with a capital letter. Typing :course also works. Both languages always work.
@@ -441,6 +491,19 @@ function M.setup(options)
   command('Yandevim', function() M.open() end, { desc = 'Opens the homepage' })
   for _, name in ipairs { 'Course', 'Curso' } do command(name, function(o) practice.open_course(o.args) end, { nargs = '?', desc = 'Opens the Vim course' }) end
   for _, name in ipairs { 'Practice', 'Treino' } do command(name, function() practice.open() end, { desc = 'Opens the practice' }) end
+  -- :Theme goth and :Tema gótica do the same. With no name, they open the list.
+  local function named(command_name, names, f, extra)
+    local function options_of() local l = {} for id, n in pairs(names) do l[#l + 1] = id; if ui(n):lower() ~= id then l[#l + 1] = ui(n):lower() end end return vim.list_extend(l, extra or {}) end
+    command(command_name, function(o)
+      local wanted = vim.trim(o.args):lower()
+      if wanted == '' then return f() end
+      if vim.tbl_contains(extra or {}, wanted) then return f(wanted) end
+      for id, n in pairs(names) do if wanted == id or wanted == n:lower() or wanted == ui(n):lower() then return f(id) end end
+      vim.notify(ui('There is no such option: ') .. o.args, vim.log.levels.WARN)
+    end, { nargs = '?', desc = names == theme.NAMES and 'Changes the theme' or 'Changes the Yande', complete = function(start) return vim.tbl_filter(function(v) return vim.startswith(v, start) end, options_of()) end })
+  end
+  for _, name in ipairs { 'Theme', 'Tema' } do named(name, theme.NAMES, M.choose_theme, { 'auto' }) end
+  named('Yande', figure.NAMES, M.choose_girl)
   M.keymaps()
   local group = api.nvim_create_augroup('yandevim', {})
   -- With nobody looking, she stops.

@@ -5,6 +5,14 @@ return {
   -- `language` is for menus, keymaps and notices. `speech` is for what she says, the course and the practice.
   language = 'auto',
   speech = 'auto',
+  -- Which Yande: 'redhead', 'neighbor', 'goth' or 'auto', which is the one you picked on the homepage (key y).
+  girl = 'auto',
+  -- The colors: 'redhead', 'neighbor', 'goth', 'modus' or 'auto', which is what you picked (key y, or :Theme). Any girl goes with any theme.
+  theme = 'auto',
+  -- Use the background of the terminal, for terminals that are transparent.
+  transparent = false,
+  -- The characters of her drawing: 'octants' has more detail and needs Ghostty, kitty or foot. 'quadrants' works anywhere.
+  blocks = 'auto',
   -- Who speaks for her:
   --   'claude' uses the Claude Code installed here, with your login and your plan limits
   --   'codex'  uses the Codex installed here, with your login

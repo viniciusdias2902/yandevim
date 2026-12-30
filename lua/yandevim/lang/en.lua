@@ -73,8 +73,8 @@ return {
       'I am counting. I am not angry. I am only counting. Want a hint? `Space d`.',
     },
     knife = {
-      'The chalk broke in my hand. That is fine, I will point at the board with something else. Again, from the top.',
-      'I put the chalk away. The knife points better. Read the lesson with me and try once more.',
+      'The pointer broke in my hand. That is fine, I will point at the board with something else. Again, from the top.',
+      'I put the pointer away. The knife points better. Read the lesson with me and try once more.',
     },
     lesson_done = {
       'LESSON COMPLETE! Top marks! I am saving your test as read-only!',

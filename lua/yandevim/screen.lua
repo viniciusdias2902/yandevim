@@ -62,7 +62,7 @@ end
 
 local before = {} -- what each buffer shows, to avoid writing the same thing again
 
---- Writes the lines to the buffer. `top` is how many empty lines come first. Returns where each piece with `item` ended up.
+--- Writes the lines to the buffer. A style is a group or, with a `key`, a list of them. `top` is how many empty lines come first. Returns where each piece with `item` ended up.
 function M.write(buf, lines, top)
   local text, marks, items = {}, {}, {}
   for _ = 1, top or 0 do text[#text + 1] = '' end
@@ -75,7 +75,7 @@ function M.write(buf, lines, top)
     end
     text[#text + 1] = s
   end
-  local key = table.concat(text, '\n') .. table.concat(vim.tbl_map(function(m) return m[1] .. ' ' .. m[2] .. ' ' .. m[4] end, marks), '\n')
+  local key = table.concat(text, '\n') .. table.concat(vim.tbl_map(function(m) return m[1] .. ' ' .. m[2] .. ' ' .. (type(m[4]) == 'table' and m[4].key or m[4]) end, marks), '\n')
   if before[buf] == key then return items end
   if not before[buf] then api.nvim_buf_attach(buf, false, { on_detach = function() before[buf] = nil end }) end
   before[buf] = key
@@ -83,7 +83,7 @@ function M.write(buf, lines, top)
   api.nvim_buf_set_lines(buf, 0, -1, false, text)
   vim.bo[buf].modifiable, vim.bo[buf].modified = false, false
   api.nvim_buf_clear_namespace(buf, ns, 0, -1)
-  for _, m in ipairs(marks) do api.nvim_buf_set_extmark(buf, ns, m[1], m[2], { end_col = m[3], hl_group = m[4] }) end
+  for _, m in ipairs(marks) do api.nvim_buf_set_extmark(buf, ns, m[1], m[2], { end_col = m[3], hl_group = type(m[4]) == 'table' and vim.list_slice(m[4]) or m[4] }) end
   return items
 end
 

@@ -25,7 +25,7 @@ package.path = root .. '/lua/?.lua;' .. root .. '/lua/?/init.lua;' .. package.pa
 
 if part == 1 then
 -- ── Without a screen ──────────────────────────────────────────────────────
-local mood, art, colors = require('yandevim.mood'), require('yandevim.art'), require('yandevim.theme').colors
+local mood, picture, figure, theme = require('yandevim.mood'), require('yandevim.picture'), require('yandevim.figure'), require('yandevim.theme')
 local now = os.time { year = 2026, month = 12, day = 29, hour = 10 }
 local function days(list) local d = {} for k, v in pairs(list) do d['2026-12-' .. k] = v end return d end
 local m = mood.measure({}, 0, now)
@@ -39,17 +39,34 @@ expect('disappearing has a price', m.away == 4 and m.streak == 1 and m.mood == '
 expect('finishing the course makes her happy', mood.measure({}, 0, now, 1).mood == 'happy' and mood.measure({}, 0, now, 0.99).mood ~= 'happy')
 expect('today does not count as away', mood.measure(days { ['28'] = 1 }, 0, now).away == 0)
 
-for _, h in ipairs { 'happy', 'suspicious', 'furious', 'thrilled', 'teacher_happy', 'teacher_suspicious', 'teacher_furious', 'teacher_thrilled' } do
-  for i = 0, 7 do
-    local name = ('%s%d%d%d'):format(h, math.floor(i / 4), math.floor(i / 2) % 2, i % 2)
-    local correct = art[name] and #art[name] == art.lines
-    for _, line in ipairs(art[name] or {}) do
-      local w = 0
-      for _, p in ipairs(line) do w = w + vim.fn.strchars(p[1]) end
-      correct = correct and w == art.columns
+for _, girl in ipairs(figure.GIRLS) do
+  expect(girl .. ' has a palette', #picture.palette(girl) == 63)
+  for _, name in ipairs { 'calm', 'close', 'impatient', 'knife', 'laughing', 'teacher', 'teacher_impatient', 'teacher_knife', 'teacher_laughing' } do
+    local ok, s = pcall(picture.scene, girl .. '-' .. name)
+    expect(('%s: the scene %s opens'):format(girl, name), ok and s.n == 94 and s.size == 160, s)
+    for _, octants in ipairs { true, false } do
+      local lines = picture.cells(girl, name, 40, 48, 20, { octants = octants, talking = true })
+      local right, painted = #lines == 20, 0
+      for _, line in ipairs(lines) do
+        local w = 0
+        for _, p in ipairs(line) do
+          local n = vim.fn.strdisplaywidth(p[1])
+          w = w + n
+          if p[2] or p[3] then painted = painted + n end
+          right = right and (p[2] or 1) <= 63 and (p[3] or 1) <= 63
+        end
+        right = right and w == 48
+      end
+      expect(('%s, %s: the picture is whole, with %s'):format(girl, name, octants and 'octants' or 'quadrants'), right and painted > 300 and painted < 900, painted)
     end
-    expect('frame ' .. name, correct)
   end
+end
+do
+  local f = io.open(root .. '/data/yande/goth-calm.z', 'rb')
+  local text = f:read('*a')
+  f:close()
+  expect('a file that ends too early is an error, not a freeze', not pcall(picture.inflate, text:sub(1, 5000), 5000000))
+  expect('and one that is too big too', not pcall(picture.inflate, text, 1000))
 end
 
 local function luminance(h)
@@ -57,20 +74,29 @@ local function luminance(h)
   for i = 2, 6, 2 do local v = tonumber(h:sub(i, i + 1), 16) / 255; out[#out + 1] = v <= 0.03928 and v / 12.92 or ((v + 0.055) / 1.055) ^ 2.4 end
   return 0.2126 * out[1] + 0.7152 * out[2] + 0.0722 * out[3]
 end
-local function contrast(a, b) a, b = luminance(colors[a]), luminance(colors[b]); return (math.max(a, b) + 0.05) / (math.min(a, b) + 0.05) end
-for _, c in ipairs { 'fg', 'fg_dim', 'fg_alt', 'red', 'green', 'yellow', 'blue', 'teal', 'keyword', 'string', 'regexp', 'comment', 'constant', 'fnname', 'property', 'type', 'builtin' } do
-  expect('contrast of ' .. c, contrast(c, 'bg') >= 7)
-end
-for _, p in ipairs { { 'fg', 'bar' }, { 'fg_bar_off', 'bar_off' }, { 'fg_dim', 'dim' }, { 'on_goal', 'goal' }, { 'fg', 'pick' }, { 'fg', 'region' } } do expect('contrast ' .. p[1] .. '/' .. p[2], contrast(p[1], p[2]) >= 7) end
-
--- Color 0 is a background. Color 8 is for dim text.
-for i, color in ipairs(require('yandevim.theme').ansi) do
-  colors.ansi = color
-  if i > 1 then expect('contrast of color ' .. i - 1 .. ' do terminal', contrast('ansi', 'bg') >= (i == 9 and 5.5 or 7)) end
-end
-for _, f in ipairs { 'ghostty/yandevim', 'kitty/yandevim.conf', 'alacritty/yandevim.toml' } do
-  local text = table.concat(vim.fn.readfile(root .. '/terminals/' .. f), '\n')
-  for i, color in ipairs(require('yandevim.theme').ansi) do expect(f .. ' has color ' .. i - 1, text:find(color, 1, true)) end
+for _, name in ipairs(theme.ORDER) do
+  local colors, ansi = theme.themes[name].colors, theme.themes[name].ansi
+  local function contrast(a, b) a, b = luminance(colors[a] or a), luminance(colors[b] or b); return (math.max(a, b) + 0.05) / (math.min(a, b) + 0.05) end
+  for _, c in ipairs { 'fg', 'fg_dim', 'fg_alt', 'accent', 'red', 'green', 'yellow', 'blue', 'teal', 'keyword', 'string', 'regexp', 'comment', 'constant', 'fnname', 'property', 'type', 'builtin' } do
+    expect(('%s: contrast of %s'):format(name, c), contrast(c, 'bg') >= 7, contrast(c, 'bg'))
+  end
+  for _, p in ipairs { { 'fg', 'bar' }, { 'fg_bar_off', 'bar_off' }, { 'fg', 'line' }, { 'on_goal', 'goal' }, { 'fg', 'pick' }, { 'fg', 'region' }, { 'fg', 'popup' }, { 'fg', 'search' }, { 'fg', 'removed' }, { 'fg', 'added' } } do
+    expect(('%s: contrast %s/%s'):format(name, p[1], p[2]), contrast(p[1], p[2]) >= 7, contrast(p[1], p[2]))
+  end
+  -- This gray is the one of Modus Vivendi itself, so there it stays.
+  expect(name .. ': dim text over the dim background', contrast('fg_dim', 'dim') >= (name == 'modus' and 5.5 or 7), contrast('fg_dim', 'dim'))
+  -- Color 0 is a background. Color 8 is for dim text.
+  expect(name .. ' has the 16 colors', #ansi == 16)
+  for i, color in ipairs(ansi) do if i > 1 then expect(('%s: contrast of color %d of the terminal'):format(name, i - 1), contrast(color, 'bg') >= (i == 9 and 5.5 or 7), contrast(color, 'bg')) end end
+  for key in pairs(theme.themes.redhead.colors) do expect(name .. ' has ' .. key, colors[key] ~= nil) end
+  if name ~= 'modus' then
+    local suffix = name == 'redhead' and '' or '-' .. name
+    for _, f in ipairs { 'ghostty/yandevim' .. suffix, 'kitty/yandevim' .. suffix .. '.conf', 'alacritty/yandevim' .. suffix .. '.toml' } do
+      local text = table.concat(vim.fn.readfile(root .. '/terminals/' .. f), '\n')
+      for i, color in ipairs(ansi) do expect(f .. ' has color ' .. i - 1, text:find(color, 1, true)) end
+      expect(f .. ' has the background', text:find(colors.bg, 1, true))
+    end
+  end
 end
 
 local ps = require('yandevim.rivals').from_processes
@@ -191,7 +217,7 @@ t.rq('nvim_command', 'edit ' .. tmp .. '/soma.lua'); t.rq('nvim_win_set_cursor',
 local p1 = question(' y', 'como apago isto?')
 expect('the question takes the code and the cursor', p1:find('como apago isto?', 1, true) and p1:find('>   2  local function soma', 1, true) and p1:find('Cursor on line 2 (marked with >), column 7, on top of "f"', 1, true), p1:sub(-900))
 expect('and the configuration, with the keymaps', p1:find('<Space>e  Explorador', 1, true) and p1:find("map('H'", 1, true) and p1:find('grn', 1, true), p1:sub(1, 3000))
-expect('the panel shows up with her face', t.sees('Até o coração parou.') and t.sees('Esc fecha') and t.screen():find('▀▀', 1, true), t.screen())
+expect('the panel shows up with her face', t.sees('Até o coração parou.') and t.sees('Esc fecha') and t.lua([[return #vim.api.nvim_buf_get_extmarks(require('yandevim').panel.buf, -1, 0, -1, {})]]) > 100, t.screen())
 expect('and the cursor stays in the code', t.lua([[return vim.fn.expand('%:t') .. vim.fn.line('.') .. vim.fn.mode()]]) == 'soma.lua2n')
 local faces = {}
 vim.wait(3500, function() faces[t.lua([[return table.concat(vim.api.nvim_buf_get_lines(require('yandevim').panel.buf, 0, -1, false), '\n')]])] = true return false end, 50)
@@ -363,7 +389,7 @@ local function formats(s) return table.concat(vim.iter(s:gmatch('%%[%d.]*[sdf%%]
 local used = {}
 for _, folder in ipairs { '/lua/yandevim', '/lua/config' } do
   for name in vim.fs.dir(root .. folder) do
-    if name:match('%.lua$') and name ~= 'art.lua' then
+    if name:match('%.lua$') and name then
       local code = table.concat(vim.fn.readfile(root .. folder .. '/' .. name), '\n')
       for _, quote in ipairs { "'", '"' } do
         for _, f in ipairs { 'ui', 'her' } do for text in code:gmatch('%f[%w_]' .. f .. '%(' .. quote .. '([^' .. quote .. '\n]*)' .. quote .. '%)') do used[text] = name end end
@@ -374,7 +400,7 @@ end
 for _, item in ipairs { 'happy', 'suspicious', 'furious', 'open file', 'language', 'quit' } do used[item] = 'init.lua' end
 expect('finds the texts of the interface', vim.tbl_count(used) > 100, vim.tbl_count(used))
 for text, name in pairs(used) do
-  local same = vim.tbl_contains({ 'Homepage', 'Cheatsheet', 'cheatsheet' }, text)
+  local same = vim.tbl_contains({ 'Homepage', 'Cheatsheet', 'cheatsheet', 'Modus Vivendi' }, text)
   expect(('%s: "%s" has a translation'):format(name, text), same or pt.strings[text] and formats(pt.strings[text]) == formats(text))
 end
 for kind, lines in pairs(pt.speech) do
@@ -408,6 +434,39 @@ expect('and the choice is saved', vim.deep_equal(vim.json.decode(vim.fn.readfile
 t.rq('nvim_input', ':course 6.1<CR>')
 expect(':course opens the lesson in English', t.sees('Done') or t.sees('reference') and t.sees('Space d'), t.screen())
 expect('no errors with languages', t.lua([[return vim.v.errmsg]]) == '', t.lua([[return vim.fn.execute('messages')]]))
+t.close()
+
+-- ── Which Yande and which theme ────────────────────────────────────────────
+vim.fn.writefile({ '{"language":"pt","speech":"pt"}' }, tmp .. '/looks.json')
+local looks = ("SETTINGS = '%s/looks.json' "):format(tmp)
+local function look() return t.lua([[local f, h = require('yandevim.figure'), require('yandevim.theme') return { f.girl(), h.current, ('#%06x'):format(vim.api.nvim_get_hl(0, { name = 'YandeTitle' }).fg) }]]) end
+local function is(girl, name) return vim.wait(3000, function() return vim.deep_equal(look(), { girl, name, require('yandevim.theme').themes[name].colors.accent }) end, 40) end
+t = open('', nil, nil, looks .. without_rival)
+expect('starts as the redhead, in her theme', t.sees('yande e tema') and is('redhead', 'redhead'), vim.inspect(look()))
+t.rq('nvim_input', 'y')
+expect('y asks which Yande', t.sees('Qual Yande') and t.sees('Gótica') and t.sees('Vizinha'), t.screen())
+vim.wait(300); t.rq('nvim_input', 'Gót')
+expect('the list already shows her, with her theme', is('goth', 'goth'), vim.inspect(look()))
+t.rq('nvim_input', '<Esc>'); vim.wait(150); t.rq('nvim_input', '<Esc>')
+expect('giving up puts everything back', is('redhead', 'redhead') and vim.json.decode(vim.fn.readfile(tmp .. '/looks.json')[1]).girl == nil, vim.inspect(look()))
+vim.wait(200); t.rq('nvim_input', 'y'); t.sees('Qual Yande'); vim.wait(300); t.rq('nvim_input', 'Gót'); vim.wait(400); t.rq('nvim_input', '<CR>')
+expect('then it asks for the theme', t.sees('O dela (Gótica)') and t.sees('Modus Vivendi'), t.screen())
+vim.wait(300); t.rq('nvim_input', 'Viz'); vim.wait(400); t.rq('nvim_input', '<CR>')
+expect('and one can wear the theme of another', is('goth', 'neighbor'), vim.inspect(look()))
+vim.wait(200)
+expect('both choices are saved', vim.deep_equal(vim.json.decode(vim.fn.readfile(tmp .. '/looks.json')[1]), { language = 'pt', speech = 'pt', girl = 'goth', theme = 'neighbor' }), vim.fn.readfile(tmp .. '/looks.json')[1])
+t.rq('nvim_input', ':yande vizinha<CR>')
+expect(':yande changes only the girl', is('neighbor', 'neighbor'), vim.inspect(look()))
+t.rq('nvim_input', ':tema modus<CR>')
+expect(':tema changes only the theme', is('neighbor', 'modus'), vim.inspect(look()))
+t.rq('nvim_input', ':theme nothing<CR>')
+expect('a theme that does not exist changes nothing', t.sees('Essa opção não existe') and is('neighbor', 'modus'), t.screen())
+expect('no errors with the looks', t.lua([[return vim.v.errmsg]]) == '', t.lua([[return vim.fn.execute('messages')]]))
+t.close()
+t = open('', nil, nil, looks .. without_rival)
+expect('the next time, they are the same', is('neighbor', 'modus'), vim.inspect(look()))
+t.rq('nvim_input', ':tema auto<CR>')
+expect('auto goes back to her own theme', is('neighbor', 'neighbor'), vim.inspect(look()))
 t.close()
 
 -- What older versions saved still counts.

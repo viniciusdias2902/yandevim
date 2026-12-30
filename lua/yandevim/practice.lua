@@ -33,7 +33,7 @@ function M.visible() return valid(M.win.main) and M.tab == api.nvim_get_current_
 
 local function say(text) home().speak(text) end
 
--- In class she holds a chalk. Each mistake takes some of her patience and, on the fourth in a row, she swaps the chalk for the knife.
+-- In class she holds a pointer. Each mistake takes some of her patience and, on the fourth in a row, she swaps the pointer for the knife.
 local IMPATIENT, KNIFE = 2, 4
 local function mood()
   if not M.course then return home().mood_now('happy') end
@@ -66,23 +66,24 @@ local function draw_her()
   if M.mode == 'lesson' then
     -- Her on the left and what she says on the right.
     -- With the explorer open there is less room: just the face.
-    local crop, lines = width >= figure.CLASSROOM.width + 23 and figure.CLASSROOM or figure.FACE, {}
-    local room = width - crop.width - 3
+    local size, lines = figure.size('whole', height), {}
+    if width < size.width + 30 then size = figure.fit('face', width - 26, height, 8) or figure.size('face', 8) end
+    local room = width - size.width - 3
     local saying = { { { home().options.name, 'YandeName' }, { M.streak > 1 and her('  ♥ %d in a row'):format(M.streak) or '', 'YandeHeart' } } }
     if home().state.you then for i, l in ipairs(screen.wrap(her('you: ') .. home().state.you, room)) do if i <= 2 then saying[#saying + 1] = { { l, 'YandeYou' } } end end end
     vim.list_extend(saying, screen.paragraph(home().spoken(), room))
     if #saying > height then saying = vim.list_slice(saying, #saying - height + 1) end
-    local drawing = figure.lines(mood(), home().speaking(), crop)
+    local drawing = figure.lines(mood(), home().speaking(), size)
     for i = 1, math.max(#saying, #drawing) do
-      lines[i] = vim.list_extend(vim.list_extend({ { ' ' } }, drawing[i] or { { (' '):rep(crop.width) } }), vim.list_extend({ { ' ' } }, saying[i] or {}))
+      lines[i] = vim.list_extend(vim.list_extend({ { ' ' } }, drawing[i] or { { (' '):rep(size.width) } }), vim.list_extend({ { ' ' } }, saying[i] or {}))
     end
     figure.outfit = ''
     return screen.write(M.buf.her, lines)
   end
   local whole = screen.wrap(home().state.saying, width - 4)
-  local crop = width >= figure.WHOLE.width + 2 and height >= figure.WHOLE.height + 5 + math.min(#whole, 40) and figure.WHOLE or figure.FACE
-  local lines, indent = {}, (' '):rep(math.max(0, math.floor((width - crop.width) / 2)))
-  for _, l in ipairs(figure.lines(mood(), home().speaking(), crop)) do
+  local size = figure.fit('whole', width - 2, height - 5 - math.min(#whole, 40), 18) or figure.fit('face', width - 2, math.max(8, height - 5 - math.min(#whole, 40)), 1)
+  local lines, indent = {}, (' '):rep(math.max(0, math.floor((width - size.width) / 2)))
+  for _, l in ipairs(figure.lines(mood(), home().speaking(), size)) do
     lines[#lines + 1] = vim.list_extend({ { indent } }, l)
   end
   lines[#lines + 1] = {}
@@ -94,7 +95,7 @@ local function draw_her()
   vim.list_extend(saying, screen.paragraph(home().spoken(), width - 4))
   for i = math.max(1, #saying - (height - #lines) + 1), #saying do lines[#lines + 1] = vim.list_extend({ { '  ' } }, saying[i]) end
   figure.outfit = ''
-  local spare = height - crop.height - 2 - #whole
+  local spare = height - size.height - 2 - #whole
   screen.write(M.buf.her, lines, math.max(0, math.min(math.floor(spare / 2), 4)))
 end
 
@@ -108,7 +109,7 @@ end
 
 local function her_width()
   local c = vim.o.columns
-  return c >= 130 and figure.WHOLE.width + 2 or c >= 95 and figure.FACE.width + 2 or nil
+  return c >= 200 and 66 or c >= 130 and 54 or c >= 95 and 32 or nil
 end
 
 local STATUSLINE = "%{%v:lua.require'yandevim.screen'.statusline()%}"
@@ -123,7 +124,8 @@ local function split_window(name, beside, title, config)
 end
 
 --- list: her and the list. training: her, the panel and the exercise. lesson: the lesson, the panel, the exercise and her below.
-local LESSON_WIDTH, HER_HEIGHT = 63, 15
+local LESSON_WIDTH = 63
+local function her_height() return math.max(15, math.min(26, vim.o.lines - 27)) end
 local function arrange(mode)
   if M.mode == mode then return end
   M.mode, M.arranging = mode, true
@@ -135,7 +137,7 @@ local function arrange(mode)
   if mode == 'lesson' then
     if C >= 110 then split_window('lesson', p, her('lesson'), { split = 'left', width = LESSON_WIDTH }) else split_window('lesson', p, her('lesson'), { split = 'above', height = math.floor(L * 0.3) }) end
     vim.wo[M.win.lesson].cursorline, vim.wo[M.win.lesson].scrolloff = true, 2
-    if C >= LESSON_WIDTH + 62 and L >= 34 then split_window('her', p, ' ', { split = 'below', height = HER_HEIGHT }) end
+    if C >= LESSON_WIDTH + 62 and L >= 34 then split_window('her', p, ' ', { split = 'below', height = her_height() }) end
   elseif her_width() then split_window('her', p, ' ', { split = 'left', width = her_width() }) end
   if mode ~= 'list' then split_window('panel', p, ' ', { split = 'above', height = 8 }) end
   M.arranging = false
