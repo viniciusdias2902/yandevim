@@ -12,6 +12,15 @@ on('FileType', {
   end,
 })
 
+on({ 'FileType', 'BufWinEnter' }, {
+  desc = 'Rulers at columns 80 and 120, only in code',
+  callback = function(ev)
+    local kind = vim.bo[ev.buf].filetype
+    if vim.bo[ev.buf].buftype ~= '' or vim.tbl_contains({ '', 'markdown', 'text', 'gitcommit' }, kind) then return end
+    for _, win in ipairs(vim.fn.win_findbuf(ev.buf)) do vim.wo[win][0].colorcolumn = '80,120' end
+  end,
+})
+
 on('TextYankPost', {
   desc = 'Flash the yanked text',
   callback = function() vim.hl.hl_op() end,

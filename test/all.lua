@@ -482,11 +482,21 @@ for _, goal in ipairs { 'loja', 'loja/src/app.py' } do
     vim.wait(2000, function() return t.lua('return vim.api.nvim_get_mode().mode') == 'nt' end, 30)
     t.rq('nvim_input', ' r'); vim.wait(300)
     expect('and closes the output too', closed(), t.screen())
+    local function rulers() return t.lua('return vim.wo.colorcolumn') end
+    expect('code has rulers at 80 and 120', rulers() == '80,120', rulers())
+    t.lua([[vim.cmd('silent edit notes.md')]])
+    expect('and notes do not', rulers() == '', rulers())
+    t.lua([[vim.cmd('silent edit #') vim.cmd('silent bwipeout notes.md')]])
+    expect('they come back with the code', rulers() == '80,120', rulers())
     -- The terminal
+    t.lua([[vim.cmd.vsplit()]])
+    expect('and a split has them too', rulers() == '80,120', rulers())
+    t.lua([[vim.cmd.close()]])
     local function mode() return t.lua('return vim.api.nvim_get_mode().mode') end
     local function type_in(k) t.rq('nvim_input', k) vim.wait(400) end
     t.lua([[vim.o.shell = '/bin/sh' vim.env.PS1 = '$ ' vim.o.autoread = true]])
     type_in('<C-/>')
+    expect('without rulers in the terminal', rulers() == '', rulers())
     expect('Ctrl-/ opens a terminal, ready to type', mode() == 't' and #t.lua('return vim.api.nvim_list_wins()') == 2, t.screen())
     type_in('kept=yes; pwd; echo "# new" >> src/app.py<CR>')
     expect('in the project folder', t.sees(home .. '/loja'), t.screen())
