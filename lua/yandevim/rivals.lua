@@ -12,6 +12,7 @@ M.list = {
   { name = 'PyCharm', command = 'pycharm', app = { 'PyCharm', 'PyCharm CE' } },
   { name = 'WebStorm', command = 'webstorm', app = 'WebStorm' },
   { name = 'Emacs', command = 'emacs', app = 'Emacs' },
+  { name = 'Obsidian', command = 'obsidian', app = 'Obsidian' }, -- she opens the same notes, so it is a rival too
 }
 
 local function list(x) return type(x) == 'table' and x or { x } end
