@@ -12,7 +12,21 @@ if happy == 'happy' then
   for i = 0, 6 do days[os.date('%Y-%m-%d', os.time() - i * 86400)] = 45 end
   vim.fn.writefile({ vim.json.encode({ days = days }) }, tmp .. '/mood.json')
 end
-local setup = ([[package.preload['config.personal'] = function() return {} end
+-- What would go to the terminal is kept, by the number of the image, for screen.mjs to paint
+local setup = ([[IMAGES = {}
+  local part = {}
+  vim.api.nvim_ui_send = function(text)
+    for head, data in text:gmatch('\27_G([^;\27]*);?([^\27]*)\27\\') do
+      local id = head:match('i=(%%d+)')
+      if head:find('a=d') then IMAGES[id] = nil
+      else
+        if id then part = { id = id, c = tonumber(head:match('c=(%%d+)')), r = tonumber(head:match('r=(%%d+)')), data = '' } end
+        part.data = part.data .. data
+        if head:find('m=0') then IMAGES[part.id] = part end
+      end
+    end
+  end
+  package.preload['config.personal'] = function() return {} end
   package.preload['yandevim.rivals'] = function() return { search = function() return RIVALS or {} end, running = function(cb) cb(RUNNING or {}) end } end
   local before = require
   function require(name)
@@ -21,7 +35,7 @@ local setup = ([[package.preload['config.personal'] = function() return {} end
     if fresh and name == 'yandevim.mood' then r.path, r.legacy = '%s/mood.json', '' end
     if fresh and name == 'yandevim.settings' then r.path = '%s/settings.json' end
     if fresh and name == 'yandevim.records' then r.path, r.course, r.legacy = '%s/practice.json', '', '' end
-    if fresh and name == 'config.yande' then r.blocks = 'octants' r.greet = false end
+    if fresh and name == 'config.yande' then r.blocks = 'octants' r.greet = false r.drawing = os.getenv('DRAWING') or 'image' end
     if fresh and name == 'yandevim.figure' then r.ratio = function() return 2.4 end end
     if fresh and name == 'blink.cmp.fuzzy.download' then r.ensure_downloaded = function(cb) cb(nil, 'lua') end end
     return r
@@ -33,7 +47,7 @@ function t.lua(code, ...) return vim.rpcrequest(id, 'nvim_exec_lua', code, { ...
 function t.input(keys) vim.rpcrequest(id, 'nvim_input', keys) end
 function t.wait(ms) vim.wait(ms) end
 function t.shot(name)
-  shots[#shots + 1] = { name = name, columns = columns, lines = lines, cells = t.lua([[vim.api.nvim__inspect_cell(1, 0, 0) vim.cmd('redraw!') -- the first look at a cell restarts the table of colors
+  shots[#shots + 1] = { name = name, columns = columns, lines = lines, images = t.lua('return IMAGES'), marks = t.lua("return require('yandevim.image').MARKS"), cells = t.lua([[vim.api.nvim__inspect_cell(1, 0, 0) vim.cmd('redraw!') -- the first look at a cell restarts the table of colors
     local n = vim.api.nvim_get_hl(0, { name = 'Normal' })
     local out, last, run = { fg = n.fg, bg = n.bg, rows = {} }, nil, nil
     local function cell(grid, y, x)
@@ -50,12 +64,16 @@ function t.shot(name)
       out.rows[#out.rows + 1] = row
     end
     -- Floating windows have a grid of their own
-    for _, win in ipairs(vim.api.nvim_list_wins()) do
-      if vim.api.nvim_win_get_config(win).relative ~= '' then
-        local at, w, h = vim.api.nvim_win_get_position(win), vim.api.nvim_win_get_width(win) + 2, vim.api.nvim_win_get_height(win) + 2
+    local floats = vim.tbl_filter(function(w) return vim.api.nvim_win_get_config(w).relative ~= '' end, vim.api.nvim_list_wins())
+    table.sort(floats, function(a, b) return vim.api.nvim_win_get_config(a).zindex < vim.api.nvim_win_get_config(b).zindex end)
+    for _, win in ipairs(floats) do
+      do
+        local border = type(vim.api.nvim_win_get_config(win).border) == 'table' and 2 or 0
+        local at, w, h = vim.api.nvim_win_get_position(win), vim.api.nvim_win_get_width(win) + border, vim.api.nvim_win_get_height(win) + border
+        local clear = vim.wo[win].winblend == 100
         for grid = 2, 60 do
           if cell(grid, h - 1, w - 1) and not cell(grid, h, 0) and not cell(grid, 0, w) then
-            for y = 0, h - 1 do for x = 0, w - 1 do if out.rows[at[1] + y + 1] then out.rows[at[1] + y + 1][at[2] + x + 1] = cell(grid, y, x) end end end
+            for y = 0, h - 1 do for x = 0, w - 1 do local c = cell(grid, y, x) if out.rows[at[1] + y + 1] and not (clear and c and c[1] == ' ') then out.rows[at[1] + y + 1][at[2] + x + 1] = c end end end
             break
           end
         end

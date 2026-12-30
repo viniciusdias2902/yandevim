@@ -26,6 +26,7 @@ package.path = root .. '/lua/?.lua;' .. root .. '/lua/?/init.lua;' .. package.pa
 if part == 1 then
 -- ── Without a screen ──────────────────────────────────────────────────────
 local mood, picture, figure, theme = require('yandevim.mood'), require('yandevim.picture'), require('yandevim.figure'), require('yandevim.theme')
+local film, image = require('yandevim.film'), require('yandevim.image')
 local now = os.time { year = 2026, month = 12, day = 29, hour = 10 }
 local function days(list) local d = {} for k, v in pairs(list) do d['2026-12-' .. k] = v end return d end
 local m = mood.measure({}, 0, now)
@@ -41,11 +42,11 @@ expect('today does not count as away', mood.measure(days { ['28'] = 1 }, 0, now)
 
 for _, girl in ipairs(figure.GIRLS) do
   expect(girl .. ' has a palette', #picture.palette(girl) == 63)
-  for _, name in ipairs { 'calm', 'close', 'impatient', 'knife', 'laughing', 'teacher', 'teacher_impatient', 'teacher_knife', 'teacher_laughing' } do
-    local ok, s = pcall(picture.scene, girl .. '-' .. name)
-    expect(('%s: the scene %s opens'):format(girl, name), ok and s.n == 94 and s.size == 160, s)
+  for _, name in ipairs { 'calm', 'close', 'impatient', 'knife', 'laughing', 'teacher', 'teacher_impatient', 'teacher_knife', 'teacher_laughing', 'arrows', 'putaway', 'blood', 'putaway_blood' } do
+    local ok, s = pcall(film.open, girl .. '-' .. name)
+    expect(('%s: the scene %s opens'):format(girl, name), ok and s.n == (name:match('^putaway') and 24 or 94) and s.size == 480, s)
     for _, octants in ipairs { true, false } do
-      local lines = picture.cells(girl, name, 40, 48, 20, { octants = octants, talking = true })
+      local lines = picture.cells(girl, name, 8, 48, 20, { octants = octants, talking = true })
       local right, painted = #lines == 20, 0
       for _, line in ipairs(lines) do
         local w = 0
@@ -62,11 +63,56 @@ for _, girl in ipairs(figure.GIRLS) do
   end
 end
 do
-  local f = io.open(root .. '/data/yande/goth-calm.z', 'rb')
-  local text = f:read('*a')
+  -- Each film to its last picture: one wrong bit in the middle and the end does not match
+  local s = film.open('goth-putaway')
+  film.seek(s, s.n - 1)
+  local z, colors = s.size, {}
+  for i = 0, z * z - 1 do colors[s.points[i]] = true end
+  expect('the last picture has only colors of the palette', vim.tbl_count(colors) > 20 and math.max(unpack(vim.tbl_keys(colors))) <= 63)
+  expect('and the film was read to the end', s.length - s.pos < 8, s.length - s.pos)
+  local again = require('ffi').string(s.points, z * z)
+  film.seek(s, 3) film.seek(s, s.n - 1)
+  expect('going back gives the same picture', require('ffi').string(s.points, z * z) == again)
+  -- Leaving a scene halfway, with a picture half made, and coming back
+  local fresh = film.open('goth-arrows')
+  local want = require('ffi').string(film.seek(fresh, 14).points, z * z)
+  package.loaded['yandevim.film'] = nil
+  local other = require('yandevim.film')
+  s = other.seek(other.open('goth-arrows'), 9)
+  other.ahead('goth-arrows', false, 20)
+  for _ = 1, 400 do if other.ahead('goth-arrows', true, 5) then break end end
+  other.seek(s, 0)
+  expect('a scene left halfway continues right', require('ffi').string(other.seek(s, 14).points, z * z) == want)
+  film.path = tmp
+  local f = assert(io.open(root .. '/data/yande/goth-calm.film', 'rb'))
+  local short = assert(io.open(tmp .. '/short.film', 'wb'))
+  short:write(f:read(5000))
+  short:close()
   f:close()
-  expect('a file that ends too early is an error, not a freeze', not pcall(picture.inflate, text:sub(1, 5000), 5000000))
-  expect('and one that is too big too', not pcall(picture.inflate, text, 1000))
+  expect('a file that ends too early is an error, not a freeze', not pcall(function() film.seek(film.open('short'), 93) end))
+  film.path = root .. '/data/yande'
+
+  -- The image, as the terminal receives it
+  local sent = {}
+  vim.api.nvim_ui_send = function(text) sent[#sent + 1] = text end
+  local lines = image.cells('goth', 'calm', 0, 48, 20, { see_through = true })
+  local data = {}
+  for head, piece in sent[1]:gmatch('\27_G([^;\27]*);?([^\27]*)\27\\') do data[#data + 1] = piece; expect('no piece is bigger than the terminal accepts', #piece <= 4096 and head:find('q=2')) end
+  local png = vim.base64.decode(table.concat(data))
+  expect('the image is a whole PNG', png:sub(1, 8) == '\137PNG\r\n\26\n' and png:sub(-8, -5) == 'IEND')
+  local right, painted = #lines == 20, 0
+  for _, line in ipairs(lines) do
+    local w = 0
+    for _, p in ipairs(line) do w = w + vim.fn.strdisplaywidth(p[1]); if p.cells then painted = painted + #p.cells end end
+    right = right and w == 48
+  end
+  expect('each piece of the image takes one cell', right and painted > 300 and painted < 900, painted)
+  image.cells('goth', 'calm', 0, 48, 20, {})
+  expect('the same picture is not sent twice', #sent == 1)
+  image.cells('goth', 'calm', 0, 48, 20, { alpha = 0.5 })
+  expect('fading sends it again, in the same place', #sent == 2 and sent[2]:match('i=(%d+)') == sent[1]:match('i=(%d+)'))
+  image.clean(true)
+  expect('on leaving, the terminal gets its memory back', sent[3]:find('a=d', 1, true) ~= nil)
 end
 
 local function luminance(h)
@@ -101,6 +147,7 @@ end
 
 local ps = require('yandevim.rivals').from_processes
 expect('sees VS Code open on macOS', vim.deep_equal(ps('/sbin/launchd\n/Applications/Visual Studio Code.app/Contents/MacOS/Code\n'), { 'VS Code' }))
+expect('Obsidian counts too', vim.deep_equal(ps('/Applications/Obsidian.app/Contents/MacOS/Obsidian\n/Applications/Obsidian.app/Contents/Frameworks/Obsidian Helper.app/Contents/MacOS/Obsidian Helper\n'), { 'Obsidian' }) and vim.deep_equal(ps('obsidian\n'), { 'Obsidian' }))
 expect('and on Linux', vim.deep_equal(ps('systemd\ncode\nzeditor\n'), { 'VS Code', 'Zed' }))
 expect('without mistaking it for others', #ps('/Applications/MaCursor.app/Contents/MacOS/MaCursor\n/Applications/Visual Studio Code.app/Contents/Frameworks/x\ncodesign\n') == 0)
 
@@ -146,6 +193,7 @@ local setup_code = ([[package.preload['config.personal'] = function() vim.g.pers
     local fresh = not package.loaded[name]
     local r = before(name)
     if fresh and name == 'yandevim.mood' then r.path, r.legacy = '%s/mood' .. #RIVALS .. '.json', LEGACY and LEGACY .. '/yande.json' or '' end
+    if fresh and name == 'config.yande' then r.drawing = DRAWING or 'text' end
     if fresh and name == 'yandevim.settings' then r.path = SETTINGS or '%s/settings.json' end
     if fresh and name == 'blink.cmp.fuzzy.download' then r.ensure_downloaded = function(cb) cb(nil, 'lua') end end
     if fresh and name == 'yandevim.chat' then r.url = 'http://127.0.0.1:%d/v1/messages' end
@@ -169,6 +217,14 @@ expect('she moves', vim.tbl_count(frames) >= 3, vim.tbl_count(frames) .. ' frame
 local line = t.lua('return vim.fn.line(".")')
 t.rq('nvim_input', '2j'); vim.wait(100)
 expect('j moves through the menu', t.lua('return vim.fn.line(".")') == line + 2)
+local function scene() return t.lua([[return require('yandevim.figure').playing() or 'normal']]) end
+t.rq('nvim_input', '<Up>'); vim.wait(300)
+expect('an arrow still moves, and she takes the knife', t.lua('return vim.fn.line(".")') == line + 1 and scene() == 'arrows')
+expect('and says something about it', t.lua([[local y = require('yandevim') return vim.tbl_contains(require('yandevim.lang').words('pt').speech.arrows, y.state.saying)]]))
+t.rq('nvim_input', 'k'); vim.wait(200)
+expect('k makes her put it away', scene() == 'putaway')
+expect('and she goes back to normal', vim.wait(5000, function() return t.lua([[return require('yandevim.arrows').state == nil]]) end, 50) and vim.wait(1000, function() return scene() == 'normal' end, 30))
+expect('with no window over the homepage', t.lua('return #vim.api.nvim_list_wins()') == 1)
 t.rq('nvim_input', 'gg'); vim.wait(100); t.rq('nvim_input', 'c'); vim.wait(300)
 t.rq('nvim_input', 'oi<CR>')
 expect('without a key she complains', vim.wait(5000, function() local s = t.screen() return s:find('ensaiei') or s:find('IA') or s:find('Claude') end, 40) and t.sees('você: oi'), t.screen())
@@ -214,6 +270,51 @@ local function question(keys, text)
   return m[#m].content
 end
 t.rq('nvim_command', 'edit ' .. tmp .. '/soma.lua'); t.rq('nvim_win_set_cursor', 0, { 2, 6 })
+-- The arrows, over the code
+local function visit() return t.lua([[local n = 0 for _, w in ipairs(vim.api.nvim_list_wins()) do if vim.bo[vim.api.nvim_win_get_buf(w)].filetype == 'yandevim-visit' then n = n + 1 end end return { n, require('yandevim.arrows').state or 'away' }]]) end
+t.rq('nvim_input', 'l'); vim.wait(200)
+expect('with the letters she stays away', visit()[1] == 0)
+t.rq('nvim_input', ':<Up><Esc>'); vim.wait(200)
+expect('on the command line there is no other way than the arrows', visit()[1] == 0)
+t.rq('nvim_input', '<Right>'); vim.wait(300)
+expect('with an arrow she comes, with something to say', visit()[1] == 2 and visit()[2] == 'angry', vim.inspect(visit()))
+expect('and the cursor stays in the code', t.lua([[return vim.fn.expand('%:t') .. vim.fn.line('.')]]) == 'soma.lua2')
+t.rq('nvim_input', 'fj'); vim.wait(200)
+expect('a letter that is being searched is not a movement', visit()[2] == 'angry')
+t.rq('nvim_input', 'ij<Left><Right><Esc>u'); vim.wait(200)
+expect('nor is one that is being typed', visit()[2] == 'angry')
+t.rq('nvim_input', 'h'); vim.wait(300)
+expect('h makes her put the knife away', visit()[2] == 'calming')
+expect('and she leaves little by little', vim.wait(4000, function() return visit()[2] == 'leaving' end, 40) and visit()[1] >= 1 and vim.wait(4000, function() return visit()[2] == 'away' end, 40) and visit()[1] == 0)
+t.rq('nvim_input', 'i<Left><Right><Esc>'); vim.wait(300)
+expect('while inserting text the arrows are free', visit()[2] == 'away')
+-- And if you insist
+local function dead() return t.lua([[return require('yandevim.arrows').dead]]) end
+local function at() return t.lua([[return vim.fn.line('.') .. ':' .. vim.fn.col('.')]]) end
+t.rq('nvim_input', 'gg<Down><Down><Down><Up><Up>'); vim.wait(300)
+expect('many arrows at once are forgiven', not dead() and at():match('^2:'), at())
+vim.wait(2600); t.rq('nvim_input', '<Down>'); vim.wait(300)
+expect('going on with them is not', dead() and t.lua([[return require('yandevim.figure').playing()]]) == 'blood')
+t.rq('nvim_input', 'gg0'); vim.wait(50); t.rq('nvim_input', '<Down><Right>'); vim.wait(200)
+expect('from then on they do nothing', at() == '1:1', at())
+t.rq('nvim_input', 'i<Right><Esc>'); vim.wait(200)
+expect('but inserting text they still move', at() == '1:1' and t.lua([[return vim.fn.getline(1)]]) == 'local a = 1', at())
+t.rq('nvim_input', 'i<Right><Right><Esc>'); vim.wait(200)
+expect('one for each press', at() == '1:2', at())
+t.rq('nvim_input', 'j'); vim.wait(300)
+expect('the letters still move and send her away', at():match('^2:') and vim.wait(6000, function() return visit()[2] == 'away' end, 40), at())
+t.rq('nvim_input', '<Up>'); vim.wait(300)
+expect('a dead arrow brings her back, with the knife as it was', visit()[2] == 'angry' and at():match('^2:') and t.lua([[return require('yandevim.figure').playing()]]) == 'blood', at())
+t.rq('nvim_input', 'l'); vim.wait(6000, function() return visit()[2] == 'away' end, 40)
+t.lua([[require('yandevim').open(true)]]); vim.wait(200)
+local item = t.lua([[return require('yandevim').item]])
+t.rq('nvim_input', '<Down>'); vim.wait(200)
+expect('on the homepage too', t.lua([[return require('yandevim').item]]) == item)
+t.rq('nvim_input', 'j'); vim.wait(100)
+expect('where j still works', t.lua([[return require('yandevim').item]]) == item + 1)
+t.rq('nvim_command', 'edit ' .. tmp .. '/soma.lua'); vim.wait(6000, function() return visit()[2] == 'away' end, 40)
+expect('no errors with the arrows', t.lua([[return vim.v.errmsg]]) == '' and visit()[1] == 0, t.lua([[return vim.fn.execute('messages')]]))
+t.rq('nvim_win_set_cursor', 0, { 2, 6 })
 local p1 = question(' y', 'como apago isto?')
 expect('the question takes the code and the cursor', p1:find('como apago isto?', 1, true) and p1:find('>   2  local function soma', 1, true) and p1:find('Cursor on line 2 (marked with >), column 7, on top of "f"', 1, true), p1:sub(-900))
 expect('and the configuration, with the keymaps', p1:find('<Space>e  Explorador', 1, true) and p1:find("map('H'", 1, true) and p1:find('grn', 1, true), p1:sub(1, 3000))
@@ -306,7 +407,7 @@ vim.wait(8000, function()
   cx = vim.split(text, '\n---\n', { plain = true, trimempty = true })
   return select(2, text:gsub('\n%-%-%-\n', '')) == 2
 end, 40)
-expect('Codex goes with no shell, read-only and continues the conversation', cx[2] and cx[1]:find('read-only', 1, true) and cx[1]:find('features.shell_tool=false', 1, true) and cx[1]:find('developer_instructions="Você é Yande', 1, true)
+expect('Codex goes with no shell, read-only and continues the conversation', cx[2] and cx[1]:find('read-only', 1, true) and cx[1]:find('features.shell_tool=false', 1, true) and cx[1]:find('developer_instructions="Você é Yandevim', 1, true)
   and not cx[1]:find('resume', 1, true) and cx[2]:find('resume \nconversation-1 \n- \n', 1, true) and vim.endswith(cx[2], 'oi de novo'), vim.inspect(cx))
 vim.wait(5000, function() return not t.lua([[return require('yandevim.chat').busy]]) end, 40)
 t.rq('nvim_input', 'c'); vim.wait(300); t.rq('nvim_input', 'deslogar<CR>'); vim.wait(800)
@@ -436,27 +537,27 @@ expect(':course opens the lesson in English', t.sees('Done') or t.sees('referenc
 expect('no errors with languages', t.lua([[return vim.v.errmsg]]) == '', t.lua([[return vim.fn.execute('messages')]]))
 t.close()
 
--- ── Which Yande and which theme ────────────────────────────────────────────
+-- ── Which Yandevim and which theme ────────────────────────────────────────────
 vim.fn.writefile({ '{"language":"pt","speech":"pt"}' }, tmp .. '/looks.json')
 local looks = ("SETTINGS = '%s/looks.json' "):format(tmp)
 local function look() return t.lua([[local f, h = require('yandevim.figure'), require('yandevim.theme') return { f.girl(), h.current, ('#%06x'):format(vim.api.nvim_get_hl(0, { name = 'YandeTitle' }).fg) }]]) end
 local function is(girl, name) return vim.wait(3000, function() return vim.deep_equal(look(), { girl, name, require('yandevim.theme').themes[name].colors.accent }) end, 40) end
 t = open('', nil, nil, looks .. without_rival)
-expect('starts as the redhead, in her theme', t.sees('yande e tema') and is('redhead', 'redhead'), vim.inspect(look()))
+expect('starts as the redhead, in her theme', t.sees('yandevim e tema') and is('redhead', 'redhead'), vim.inspect(look()))
 t.rq('nvim_input', 'y')
-expect('y asks which Yande', t.sees('Qual Yande') and t.sees('Gótica') and t.sees('Vizinha'), t.screen())
+expect('y asks which Yandevim', t.sees('Qual Yandevim') and t.sees('Gótica') and t.sees('Vizinha'), t.screen())
 vim.wait(300); t.rq('nvim_input', 'Gót')
 expect('the list already shows her, with her theme', is('goth', 'goth'), vim.inspect(look()))
 t.rq('nvim_input', '<Esc>'); vim.wait(150); t.rq('nvim_input', '<Esc>')
 expect('giving up puts everything back', is('redhead', 'redhead') and vim.json.decode(vim.fn.readfile(tmp .. '/looks.json')[1]).girl == nil, vim.inspect(look()))
-vim.wait(200); t.rq('nvim_input', 'y'); t.sees('Qual Yande'); vim.wait(300); t.rq('nvim_input', 'Gót'); vim.wait(400); t.rq('nvim_input', '<CR>')
+vim.wait(200); t.rq('nvim_input', 'y'); t.sees('Qual Yandevim'); vim.wait(300); t.rq('nvim_input', 'Gót'); vim.wait(400); t.rq('nvim_input', '<CR>')
 expect('then it asks for the theme', t.sees('O dela (Gótica)') and t.sees('Modus Vivendi'), t.screen())
 vim.wait(300); t.rq('nvim_input', 'Viz'); vim.wait(400); t.rq('nvim_input', '<CR>')
 expect('and one can wear the theme of another', is('goth', 'neighbor'), vim.inspect(look()))
 vim.wait(200)
 expect('both choices are saved', vim.deep_equal(vim.json.decode(vim.fn.readfile(tmp .. '/looks.json')[1]), { language = 'pt', speech = 'pt', girl = 'goth', theme = 'neighbor' }), vim.fn.readfile(tmp .. '/looks.json')[1])
-t.rq('nvim_input', ':yande vizinha<CR>')
-expect(':yande changes only the girl', is('neighbor', 'neighbor'), vim.inspect(look()))
+t.rq('nvim_input', ':yandevim vizinha<CR>')
+expect(':yandevim changes only the girl', is('neighbor', 'neighbor'), vim.inspect(look()))
 t.rq('nvim_input', ':tema modus<CR>')
 expect(':tema changes only the theme', is('neighbor', 'modus'), vim.inspect(look()))
 t.rq('nvim_input', ':theme nothing<CR>')
@@ -505,7 +606,7 @@ on(8)
 expect('except on the line of the cursor', t.sees('- [ ] [[01 - Início & fim]] · hoje'), t.screen())
 expect('finds the image of the note', t.lua([[return require('yandevim.notes').find('Capa do curso.png', vim.api.nvim_buf_get_name(0))]]) == vault .. '/Imagens/Capa do curso.png')
 local converted = t.lua([[return require('yandevim.notes').image(vim.api.nvim_buf_get_name(0), 'Capa do curso.png')]])
-expect('and gives it to the terminal as PNG', converted and vim.fn.readblob(converted, 0, 4) == vim.fn.readblob(root .. '/images/home.png', 0, 4), converted)
+expect('and gives it to the terminal as PNG', converted and vim.fn.readblob(converted, 0, 4) == vim.fn.readblob(root .. '/images/lesson.png', 0, 4), converted)
 keys('<CR>')
 expect('Enter opens the link', name() == '01 - Início & fim.md', name())
 keys('<C-o>')

@@ -18,8 +18,18 @@ for (const s of shots) {
     c.width = s.columns * W * scale; c.height = s.lines * H * scale; c.style.width = s.columns * W + 'px'; g.scale(scale, scale)
     g.fillStyle = hex(s.cells.bg ?? 0); g.fillRect(0, 0, 1e5, 1e5); g.textBaseline = 'middle'
     s.cells.rows.forEach((row, y) => row.forEach(([t, fg, bg], x) => { if (bg >= 0) { g.fillStyle = hex(bg); g.fillRect(x * W, y * H, W, H) } }))
+    // A piece of an image: the color says which image, and the marks say the row and the column
+    const images = {}, marks = new Map(s.marks.map((m, i) => [m, i]))
+    for (const [id, i] of Object.entries(s.images)) { const im = new Image(); im.src = 'data:image/png;base64,' + i.data; await im.decode(); images[id] = { ...i, im } }
     s.cells.rows.forEach((row, y) => row.forEach(([t, fg, bg, bold], x) => {
       if (!t || t === ' ') return
+      if (t.codePointAt(0) === 0x10EEEE) {
+        const i = images[fg], [, r, c] = [...t]
+        if (!i) throw Error('there is no image ' + fg)
+        const w = i.im.width / i.c, h = i.im.height / i.r
+        g.drawImage(i.im, marks.get(c) * w, marks.get(r) * h, w, h, x * W, y * H, W, H)
+        return
+      }
       g.fillStyle = hex(fg >= 0 ? fg : s.cells.fg)
       const m = old[t]
       if (m !== undefined) { for (let i = 0; i < 8; i++) if (m >> i & 1) g.fillRect(x * W + (i & 1) * W / 2, y * H + (i >> 1) * H / 4, W / 2, H / 4); return }

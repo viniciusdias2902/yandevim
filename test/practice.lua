@@ -34,7 +34,7 @@ local setup_code = ([[package.preload['config.personal'] = function() return {} 
     if fresh and name == 'yandevim.mood' then r.path = '%s/mood.json' r.legacy = '' end
     if fresh and name == 'yandevim.settings' then r.path = '%s/settings.json' end
     if fresh and name == 'yandevim.records' then r.path, r.course, r.legacy = '%s/practice.json', '%s/course.json', '' end
-    if fresh and name == 'config.yande' then r.watch = false r.greet = false end
+    if fresh and name == 'config.yande' then r.watch = false r.greet = false r.drawing = 'text' end
     if fresh and name == 'blink.cmp.fuzzy.download' then r.ensure_downloaded = function(cb) cb(nil, 'lua') end end
     return r
   end]]):format(tmp, tmp, tmp, tmp):gsub('\n%s*', ' ')
@@ -60,7 +60,7 @@ local function sees(text, ms) return vim.wait(ms or 3000, function() return scre
 local function type_keys(sol)
   for _, k in ipairs(vim.fn.split(sol, [[\(<C-.>\|<\a\+>\|.\)\zs]])) do
     rq('nvim_input', k == '<' and '<lt>' or k)
-    vim.wait(k:match('^<') and 25 or 10)
+    vim.wait(k:match('^<') and 25 or 20) -- keys closer than this would be read together, and nobody types that fast
   end
 end
 lua([[P, F = require('yandevim.practice'), require('yandevim.figure')]])
@@ -89,7 +89,7 @@ if part == 0 then
   type_keys('q'); vim.wait(300); rq('nvim_input', 'v')
   expect('what was done in the course counts', sees(L('1 de 100', '1 of 100')) and sees(L('1 de 6', '1 of 6')), screen())
   type_keys('<CR>')
-  expect('the lesson, the exercise and her show up', sees(L('Um editor com modos', 'An editor with modes')) and sees(L('referência', 'reference')) and sees('Yande') and screen():find('Yande', 1, true), screen())
+  expect('the lesson, the exercise and her show up', sees(L('Um editor com modos', 'An editor with modes')) and sees(L('referência', 'reference')) and sees('Yandevim') and screen():find('Yandevim', 1, true), screen())
   expect('starts at what is missing', lua('return P.game.i') == 2)
   expect('as a teacher, with the pointer', lua([[F.outfit = 'teacher_' local s = F.scene(P.mood()) F.outfit = '' return s == 'teacher' and P.teaching() and #vim.api.nvim_buf_get_extmarks(P.buf.her, -1, 0, -1, {}) > 50]]))
   lua('P.game:open(1)')
@@ -189,11 +189,14 @@ else
         last = 'before ' .. ex.id; if os.getenv('TRACE') then io.write('> ', ex.id, '\n'); io.stdout:flush() end
         lua('P.game:open(...)', i); vim.wait(ex.project and 400 or 20)
         if ex.project then
-          -- The searches and the explorer are asynchronous: type slowly.
+          -- The searches and the explorer are asynchronous: type slowly. A search only takes text once its window is in insert mode.
+          local before
           for _, key in ipairs(vim.fn.split(ex.sol, [[\(<C-.>\|<\a\+>\|.\)\zs]])) do
             if key == '<CR>' then vim.wait(450) end
             rq('nvim_input', key)
             vim.wait(key:match('^<CR>') and 450 or key:match('^<') and 60 or 15)
+            if before == '<Space>' and (key == '/' or key == '<Space>') then vim.wait(1500, function() return lua('return vim.fn.mode()') == 'i' end, 10) end
+            before = key
           end
         else type_keys(ex.sol) end
         local ok = vim.wait(ex.project and 2500 or 800, function() return lua('return P.game.round.done == true') end, 10)
