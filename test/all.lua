@@ -365,6 +365,31 @@ t.rq('nvim_input', 'c'); vim.wait(300); t.rq('nvim_input', 'error please<CR>')
 expect('an API error shows up', t.sees('invalid x-api-key') and t.sees('conexão'), t.screen())
 t.close()
 
+-- A wrong copy of the file, in what Neovim keeps for the language servers
+t = open('', nil, nil, without_rival)
+t.lua([[
+  vim.cmd('enew') vim.api.nvim_buf_set_lines(0, 0, -1, false, { 'one', 'two', 'three' })
+  _G.opened = {}
+  vim.lsp.start({ name = 'fake', cmd = function()
+    return {
+      request = function(method, _, done) done(nil, method == 'initialize' and { capabilities = { textDocumentSync = { openClose = true, change = 2 } } } or nil) return true, 1 end,
+      notify = function(method, params) if method == 'textDocument/didOpen' then table.insert(_G.opened, params.textDocument.text) end return true end,
+      is_closing = function() return false end, terminate = function() end,
+    }
+  end })
+  vim.wait(1000, function() return #_G.opened > 0 end)
+  function _G.copy()
+    for i = 1, 9 do
+      local name, groups = debug.getupvalue(require('vim.lsp._changetracking').init, i)
+      if name == 'state_by_group' then for _, group in pairs(groups) do if group.buffers[vim.fn.bufnr()] then return group.buffers[vim.fn.bufnr()] end end end
+    end
+  end
+  copy().lines, copy().refs = { 'old' }, 5]])
+t.rq('nvim_input', 'Gofour'); vim.wait(400)
+expect('a wrong copy gives no error', t.lua('return vim.v.errmsg') == '' and t.lua([[return vim.fn.getline('$')]]) == 'four', t.screen())
+expect('the server receives the file again', t.lua('return _G.opened[#_G.opened]') == 'one\ntwo\nthree\nfour\n', t.lua('return vim.inspect(_G.opened)'))
+expect('and the copy is right', t.lua('return vim.deep_equal(copy().lines, vim.api.nvim_buf_get_lines(0, 0, -1, false))'))
+t.close()
 end
 if part == 5 then
 -- With Claude Code installed, she uses the plan. This `claude` is a fake.
