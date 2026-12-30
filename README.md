@@ -235,13 +235,18 @@ Tudo fica em `~/.local/share/yandevim`, no seu computador. O que for só seu, co
 
 | Arquivo | O que tem |
 | --- | --- |
-| `lua/yandevim/init.lua` | a homepage, o painel e a animação |
-| `lua/yandevim/practice.lua` | o curso e o treino |
-| `lua/yandevim/chat.lua` | a conversa com a IA |
-| `lua/yandevim/context.lua` | o que ela sabe da configuração e do código |
+| `lua/config`, `lua/plugins` | as opções, os atalhos e os plugins. É por aqui que se muda o editor |
+| `lua/config/yande.lua` | as opções dela |
+| `lua/yandevim/init.lua` | junta as partes de baixo |
+| `lua/yandevim/session.lua` | o humor, o que ela está dizendo e o relógio da animação |
+| `lua/yandevim/homepage.lua`, `menu.lua`, `panel.lua` | a homepage, o menu dela e o painel sobre o código |
+| `lua/yandevim/talk.lua`, `chat.lua`, `context.lua` | a conversa, a ligação com a IA e o que ela sabe da configuração e do código |
+| `lua/yandevim/choose.lua`, `commands.lua` | as escolhas de IA, personagem, tema e idioma, e os comandos |
+| `lua/yandevim/practice/` | o curso e o treino: `exercises.lua`, `race.lua` e `snake.lua` são os jogos, e `stage.lua` é onde eles rodam |
+| `lua/yandevim/records.lua` | o que já foi feito no curso e os recordes |
 | `lua/yandevim/notes.lua`, `notes_source.lua` | as notas e as sugestões depois de `[[` |
 | `lua/yandevim/lang/` | as falas prontas, a personagem e as traduções, em um arquivo por idioma |
-| `lua/yandevim/mood.lua`, `rivals.lua` | o humor e a procura por outros editores |
+| `lua/yandevim/mood.lua`, `rivals.lua`, `watch.lua` | o cálculo do humor, a procura por outros editores e a reação a eles |
 | `lua/yandevim/theme.lua` | os quatro temas e as 16 cores do terminal de cada um |
 | `lua/yandevim/figure.lua` | a animação dela: qual cena, qual quadro e em que tamanho |
 | `lua/yandevim/film.lua`, `image.lua`, `picture.lua` | leem os quadros e desenham como imagem ou como texto |
@@ -251,7 +256,8 @@ Tudo fica em `~/.local/share/yandevim`, no seu computador. O que for só seu, co
 | `art/draw.mjs`, `codec.mjs`, `wallpaper.mjs` | convertem o desenho nas animações de `data/yande/` e nos papéis de parede |
 | `tools/screen.lua`, `screen.mjs`, `themes.mjs` | tiram as fotos deste README |
 | `data/course.pt.json`, `course.en.json` | as lições e os exercícios, trazidos do curso por `tools/course.lua` |
-| `lua/config`, `lua/plugins` | o resto da configuração |
+
+A homepage, o painel, o treino e as setas são lugares onde ela aparece. Cada um tem `alive()`, `visible()` e `draw()`, e o `init.lua` entrega todos para a `session.lua`, que não conhece nenhum pelo nome. Para criar outro lugar, basta fazer o mesmo.
 
 Testes, com os plugins instalados: `nvim --clean -l test/all.lua` e `nvim --clean -l test/practice.lua`. O segundo faz o curso inteiro sozinho em uns 20 segundos, e com `en` no final faz em inglês. Ela não se impressionou...
 
