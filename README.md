@@ -4,7 +4,7 @@ Uma distribuição do Neovim para quem está começando. Vem pronta, com explora
 
 bem de perto...
 
-![Animação da homepage: a Yandevim pisca e fala, pega a faca quando alguém usa as setas e guarda quando voltam ao hjkl](images/home.gif)
+![Animação da homepage: a Yandevim pisca e fala, pega a faca quando alguém usa as setas e guarda quando voltam ao hjkl](images/homepage.gif)
 
 ...
 
@@ -22,7 +22,7 @@ Falando em concorrência.
 
 Se ela encontrar o VS Code, o Cursor, o Zed ou outro editor aberto no seu computador... O Obsidian também conta. Ela abre as mesmas notas, então considera pessoal.
 
-![Animação da Yandevim de avental, com uma faca de cozinha na mão, dizendo que viu o VS Code aberto. Embaixo, o texto de um comando rm -rf](images/fury.gif)
+![Animação da Yandevim de avental, com uma faca de cozinha na mão, dizendo que viu o VS Code aberto. Embaixo, o texto de um comando rm -rf](images/rival.gif)
 
 **Aviso:** a remoção do VS Code, do Obsidian e dos outros ainda é teatral. O `rm -rf` é só um texto na tela, nenhuma parte do código desinstala programas ou apaga arquivos seus e os testes conferem isso. Estamos nos esforçando muito para corrigir esse defeito nas próximas versões!
 
@@ -30,7 +30,9 @@ Se ela encontrar o VS Code, o Cursor, o Zed ou outro editor aberto no seu comput
 
 As setas ficam longe. O `hjkl` fica embaixo dos seus dedos. Ela já explicou isso uma vez...
 
-![Animação de um arquivo Python: ao usar as setas, a Yandevim aparece no canto com a faca. Depois de insistir, a faca fica suja de sangue. Com hjkl, ela guarda a faca e some aos poucos](images/arrows.gif)
+![Animação de um arquivo Python, com as teclas desenhadas embaixo. As setas são usadas e a Yandevim aparece no canto com a faca. Depois de insistir, um golpe corta as setas ao meio e a faca fica suja de sangue. Com hjkl, ela guarda a faca e some aos poucos](images/arrow-death.gif)
+
+*As teclas embaixo são só para mostrar o que está sendo apertado. O destino das setas é esse mesmo...*
 
 1. Você usa uma seta e ela aparece no canto da tela, já com a faca na mão. Vale em qualquer arquivo e na homepage.
 2. Você volta para o `hjkl`, ela guarda a faca e some devagar. Ninguém se machucou.
@@ -50,7 +52,7 @@ Todas se chamam Yandevim e todas sabem quantos dias você sumiu. Muda só o jeit
 
 Aperte `y` na homepage para escolher quem aparece e depois o tema. Cada uma tem o seu e o quarto é o Modus Vivendi. Dá para misturar, como a gótica com as cores da vizinha: nenhuma delas foi consultada. A lista mostra o resultado enquanto você anda por ela, e `Esc` desiste.
 
-![As três na homepage, cada uma com o seu tema. Na quarta tela, a gótica está com o tema da vizinha](images/themes.png)
+![As três na homepage, cada uma com o seu tema. Na quarta tela, a gótica está com o tema da vizinha](images/four-themes.png)
 
 Também funciona por comando: `:yandevim gotica` e `:tema vizinha`. `:tema auto` volta ao tema da própria.
 
@@ -60,19 +62,19 @@ No Ghostty e no kitty, ela é desenhada como imagem, com 480×480 pontos. Nos ou
 
 `:curso` abre o [curso intensivo de Vim](https://vim.viniciusdias.tech) inteiro, com ela de professora. Tem óculos, tem vareta e tem exercício de verdade, com contagem de teclas e comparação com uma solução curta.
 
-![Uma lição: o texto à esquerda, o exercício à direita e a Yandevim embaixo, de óculos e com uma vareta de professora](images/lesson.png)
+![Uma lição: o texto à esquerda, o exercício à direita e a Yandevim embaixo, de óculos e com uma vareta de professora](images/lesson-page.png)
 
 Quando você acerta, ela comemora:
 
-![Animação da Yandevim rindo de olhos fechados e pulando, com corações em volta, depois de um acerto](images/hit.gif)
+![Animação da Yandevim rindo de olhos fechados e pulando, com corações em volta, depois de um acerto](images/celebrate.gif)
 
 Quando você erra uma vez, tudo bem. Duas, ela respira fundo. Quatro seguidas... a vareta some:
 
-![Animação da Yandevim sem os óculos e com a faca. Ela diz que guardou a vareta e que a faca aponta melhor](images/knife.gif)
+![Animação da Yandevim sem os óculos e com a faca. Ela diz que guardou a vareta e que a faca aponta melhor](images/mistakes.gif)
 
 Acertar traz a vareta de volta. Concluir o curso aumenta o humor dela de vez, porque aí você não consegue mais usar outro editor... era o plano desde a lição 1.1.
 
-![O índice do curso, com as lições de sete dias e o que já foi feito](images/index.png)
+![O índice do curso, com as lições de sete dias e o que já foi feito](images/course-index.png)
 
 Depois do curso, `:treino` tem golfe de teclas, jogos contra o relógio, cobrinha e a revisão dos exercícios em que você gastou mais teclas.
 
@@ -80,7 +82,7 @@ Depois do curso, `:treino` tem golfe de teclas, jogos contra o relógio, cobrinh
 
 `Espaço y` em qualquer arquivo pergunta como fazer algo ali. Ela vê o código em volta do cursor, conhece esta configuração e responde com as teclas certas, porque resposta errada é defeito de ferramenta, e ela não tem defeitos. Pergunte para ela.
 
-![Um arquivo Python e, embaixo, o painel em que a Yandevim explica como apagar a função com dap](images/panel.png)
+![Um arquivo Python e, embaixo, o painel em que a Yandevim explica como apagar a função com dap](images/answer-panel.png)
 
 ## Ela na sua área de trabalho
 
@@ -97,7 +99,7 @@ O 16:10 é o dos MacBooks. Repare na sombra da vizinha. Se alguém perguntar no 
 
 Já que o editor é dela e o papel de parede também... o terminal ao redor não ia escapar. Cada uma tem o seu tema, em [`terminals/`](terminals):
 
-![Os três temas no terminal: uma lista de arquivos, um diff do git e as 16 cores de cada um](images/terminal.png)
+![Os três temas no terminal: uma lista de arquivos, um diff do git e as 16 cores de cada um](images/terminal-themes.png)
 
 Os exemplos usam o da ruiva, `yandevim`. Os outros são `yandevim-neighbor` (vizinha) e `yandevim-goth` (gótica). Os comandos partem de `~/.config/yandevim`, onde a instalação abaixo põe tudo.
 
