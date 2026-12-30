@@ -179,6 +179,8 @@ return {
     ['I run Python, JavaScript, TypeScript, shell and Lua. Not this.'] = 'Eu rodo Python, JavaScript, TypeScript, shell e Lua. Isto aqui não.',
     ['Save it first, with :w name.py'] = 'Salve com :w nome.py antes.',
     ['Not installed: '] = 'Falta instalar: ',
+    ['Terminal'] = 'Terminal',
+    [' Terminal   Ctrl-/ closes · Esc Esc goes to Normal mode'] = ' Terminal   Ctrl-/ fecha · Esc Esc vai para o modo Normal',
     ['   Space r closes · Ctrl-c interrupts'] = '   Espaço r fecha · Ctrl-c interrompe',
     ['Close the output'] = 'Fechar a saída',
     ['happy'] = 'feliz',

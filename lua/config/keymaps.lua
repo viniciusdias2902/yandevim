@@ -35,6 +35,15 @@ map('<leader>?', function() pick.keymaps() end, ui('List of keymaps'))
 
 map('<leader>r', function() require('config.run').file() end, ui('Run the file (Python, JavaScript, shell, Lua)'))
 
+-- The same key opens and closes, and what was running goes on. 2 Ctrl-/ opens a second one.
+local function terminal()
+  local inside = vim.b.snacks_terminal
+  Snacks.terminal.toggle(nil, { count = inside and inside.id, win = { wo = { winbar = ui(' Terminal   Ctrl-/ closes · Esc Esc goes to Normal mode') } } })
+  vim.cmd.checktime() -- a command there may have changed the open files
+end
+map('<C-/>', terminal, ui('Terminal'), { 'n', 't' })
+map('<C-_>', terminal, ui('Terminal'), { 'n', 't' }) -- what many terminals send for Ctrl-/
+
 -- Yandevim
 map('<leader>h', function() require('yandevim').open() end, ui('Homepage'))
 map('<leader>y', function() require('yandevim.talk').open() end, ui('Ask her'), { 'n', 'x' })

@@ -457,6 +457,25 @@ for _, goal in ipairs { 'loja', 'loja/src/app.py' } do
     vim.wait(2000, function() return t.lua('return vim.api.nvim_get_mode().mode') == 'nt' end, 30)
     t.rq('nvim_input', ' r'); vim.wait(300)
     expect('and closes the output too', closed(), t.screen())
+    -- The terminal
+    local function mode() return t.lua('return vim.api.nvim_get_mode().mode') end
+    local function type_in(k) t.rq('nvim_input', k) vim.wait(400) end
+    t.lua([[vim.o.shell = '/bin/sh' vim.env.PS1 = '$ ' vim.o.autoread = true]])
+    type_in('<C-/>')
+    expect('Ctrl-/ opens a terminal, ready to type', mode() == 't' and #t.lua('return vim.api.nvim_list_wins()') == 2, t.screen())
+    type_in('kept=yes; pwd; echo "# new" >> src/app.py<CR>')
+    expect('in the project folder', t.sees(home .. '/loja'), t.screen())
+    type_in('<C-/>')
+    expect('Ctrl-/ closes it from inside', closed(), t.screen())
+    expect('and the file it changed is read again', t.lua([[return vim.fn.getline('$')]]) == '# new', t.screen())
+    type_in('<C-_>'); type_in('echo is-$kept<CR>')
+    expect('it comes back as it was', t.sees('is-yes'), t.screen())
+    type_in('<Esc><Esc>')
+    expect('Esc Esc goes to Normal mode', vim.wait(2000, function() return mode() == 'nt' end, 30), mode())
+    type_in('<C-/>'); type_in('2<C-/>'); type_in('echo second-$kept.<CR>')
+    expect('2 Ctrl-/ opens another', t.sees('second-.'), t.screen())
+    type_in('<C-/>')
+    expect('which closes itself', closed(), t.screen())
   end
   t.close()
 end
