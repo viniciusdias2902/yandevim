@@ -494,14 +494,16 @@ function M.setup(options)
   end
   for _, name in ipairs { 'Course', 'Curso' } do command(name, function(o) practice.open_course(o.args) end, { nargs = '?', desc = 'Opens the Vim course' }) end
   for _, name in ipairs { 'Practice', 'Treino' } do command(name, function() practice.open() end, { desc = 'Opens the practice' }) end
-  -- :Theme goth and :Tema gótica do the same. With no name, they open the list, and :Yandevim opens the homepage.
+  -- :Theme goth and :Tema gotica do the same. Commands have no accents, but typing them also works. With no name, they open the list, and :Yandevim opens the homepage.
+  local bare = { ['á'] = 'a', ['â'] = 'a', ['ã'] = 'a', ['é'] = 'e', ['ê'] = 'e', ['í'] = 'i', ['ó'] = 'o', ['ô'] = 'o', ['õ'] = 'o', ['ú'] = 'u', ['ç'] = 'c' }
+  local function plain(text) return (vim.fn.tolower(text):gsub('[\195][\128-\191]', bare)) end
   local function named(command_name, names, f, extra)
-    local function options_of() local l = {} for id, n in pairs(names) do l[#l + 1] = id; if ui(n):lower() ~= id then l[#l + 1] = ui(n):lower() end end return vim.list_extend(l, extra or {}) end
+    local function options_of() local l = {} for id, n in pairs(names) do l[#l + 1] = id; if plain(ui(n)) ~= id then l[#l + 1] = plain(ui(n)) end end return vim.list_extend(l, extra or {}) end
     command(command_name, function(o)
-      local wanted = vim.trim(o.args):lower()
+      local wanted = plain(vim.trim(o.args))
       if wanted == '' then return f() end
       if vim.tbl_contains(extra or {}, wanted) then return f(wanted) end
-      for id, n in pairs(names) do if wanted == id or wanted == n:lower() or wanted == ui(n):lower() then return f(id) end end
+      for id, n in pairs(names) do if wanted == id or wanted == plain(n) or wanted == plain(ui(n)) then return f(id) end end
       vim.notify(ui('There is no such option: ') .. o.args, vim.log.levels.WARN)
     end, { nargs = '?', desc = names == theme.NAMES and 'Changes the theme' or 'Opens the homepage or, with a name, changes who is there', complete = function(start) return vim.tbl_filter(function(v) return vim.startswith(v, start) end, options_of()) end })
   end

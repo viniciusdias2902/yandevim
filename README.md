@@ -52,7 +52,7 @@ Aperte `y` na homepage para escolher quem aparece e depois o tema. Cada uma tem 
 
 ![As três na homepage, cada uma com o seu tema. Na quarta tela, a gótica está com o tema da vizinha](images/themes.png)
 
-Também funciona por comando: `:yandevim gótica` e `:tema vizinha`. `:tema auto` volta ao tema da própria.
+Também funciona por comando: `:yandevim gotica` e `:tema vizinha`. `:tema auto` volta ao tema da própria.
 
 No Ghostty e no kitty, ela é desenhada como imagem, com 480×480 pontos. Nos outros terminais, a mesma animação vira texto colorido. Ela se adapta ao que você tem, só não prometeu gostar... Para escolher, use `drawing` em `lua/config/yande.lua`.
 
