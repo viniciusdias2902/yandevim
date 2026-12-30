@@ -190,7 +190,7 @@ A tecla líder é o Espaço. `Espaço ?` lista todos os atalhos.
 | `Espaço e` | explorador de arquivos |
 | `Espaço Espaço` | abre um arquivo pelo nome |
 | `Espaço /` | busca um texto no projeto |
-| `Espaço r` | salva e roda o arquivo: Python, com o ambiente virtual do projeto, JavaScript, TypeScript, shell e Lua |
+| `Espaço r` | salva e roda o arquivo: Python, com o ambiente virtual do projeto, JavaScript, TypeScript, shell e Lua. Quando termina, `Espaço r` de novo fecha a saída |
 | `:curso` | curso, no índice. `:curso 4.1` vai direto para a lição. `:course` faz o mesmo |
 | `:treino` | treino. `:practice` faz o mesmo |
 
@@ -244,7 +244,7 @@ Tudo fica em `~/.local/share/yandevim`, no seu computador. O que for só seu, co
 | `lua/yandevim/choose.lua`, `commands.lua` | as escolhas de IA, personagem, tema e idioma, e os comandos |
 | `lua/yandevim/practice/` | o curso e o treino: `exercises.lua`, `race.lua` e `snake.lua` são os jogos, e `stage.lua` é onde eles rodam |
 | `lua/yandevim/records.lua` | o que já foi feito no curso e os recordes |
-| `lua/yandevim/notes.lua`, `notes_source.lua` | as notas e as sugestões depois de `[[` |
+| `lua/yandevim/notes.lua`, `notes_source.lua`, `markdown.lua` | as notas, as sugestões depois de `[[` e o visual do Markdown |
 | `lua/yandevim/lang/` | as falas prontas, a personagem e as traduções, em um arquivo por idioma |
 | `lua/yandevim/mood.lua`, `rivals.lua`, `watch.lua` | o cálculo do humor, a procura por outros editores e a reação a eles |
 | `lua/yandevim/theme.lua` | os quatro temas e as 16 cores do terminal de cada um |

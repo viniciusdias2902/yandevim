@@ -450,7 +450,13 @@ for _, goal in ipairs { 'loja', 'loja/src/app.py' } do
     expect('and the program answers', t.sees('hi, Ana'), t.screen())
     vim.wait(2000, function() return t.lua('return vim.api.nvim_get_mode().mode') == 'nt' end, 30)
     t.rq('nvim_input', 'q'); vim.wait(300)
-    expect('q closes the output', t.lua([[return #vim.api.nvim_list_wins() == 1 and vim.fn.expand('%:t') == 'app.py']]), t.screen())
+    local function closed() return t.lua([[return #vim.api.nvim_list_wins() == 1 and vim.fn.expand('%:t') == 'app.py']]) end
+    expect('q closes the output', closed(), t.screen())
+    t.rq('nvim_input', ' r'); t.sees('name?'); vim.wait(200); t.rq('nvim_input', 'Bia<CR>')
+    expect('Space r runs it again', t.sees('hi, Bia'), t.screen())
+    vim.wait(2000, function() return t.lua('return vim.api.nvim_get_mode().mode') == 'nt' end, 30)
+    t.rq('nvim_input', ' r'); vim.wait(300)
+    expect('and closes the output too', closed(), t.screen())
   end
   t.close()
 end
@@ -622,6 +628,22 @@ local function text() return t.lua([[return table.concat(vim.api.nvim_buf_get_li
 expect('a note hides the marks', t.sees('01 - Início & fim · hoje') and t.sees('apelido e Outra#Parte dois') and not t.screen():find('[[01', 1, true) and not t.screen():find('[ ]', 1, true), t.screen())
 on(8)
 expect('except on the line of the cursor', t.sees('- [ ] [[01 - Início & fim]] · hoje'), t.screen())
+-- Code blocks and tables
+put('Bloco.md', { 'x', '```python', 'def f():', '    pass', '```', 'depois', '', '| a | nome |', '| --- | --- |', '| `len` | **b** |', '| maior ainda | c |', '', '---', '~~~', '```', '~~~', 'fim' })
+t.lua([[vim.cmd('silent edit ' .. ...)]], vault .. '/Bloco.md')
+expect('a code block says its language', t.sees(' python') and not t.screen():find('```python', 1, true), t.screen())
+local function height() return t.lua([[return vim.fn.screenpos(0, 6, 1).row]]) end
+local outside = height()
+on(2)
+expect('shows the marks on the line of the cursor', t.sees('```python'), t.screen())
+expect('and nothing moves', height() == outside)
+expect('the line of the cursor shows inside a block', t.lua([[return #vim.api.nvim_buf_get_extmarks(0, vim.api.nvim_create_namespace('yandevim.markdown.cursor'), 0, -1, {})]]) == 1)
+on(17)
+expect('and only there', t.lua([[return #vim.api.nvim_buf_get_extmarks(0, vim.api.nvim_create_namespace('yandevim.markdown.cursor'), 0, -1, {})]]) == 0)
+expect('the columns of a table line up', t.sees('│ a           │ nome │') and t.sees('├─────────────┼──────┤') and t.sees('│ len         │ b    │') and t.sees('│ maior ainda │ c    │'), t.screen())
+expect('a --- is a line', t.sees(('─'):rep(60)), t.screen())
+expect('and the file is the same', not t.lua('return vim.bo.modified'))
+t.lua([[vim.cmd('silent edit #')]])
 expect('finds the image of the note', t.lua([[return require('yandevim.notes').find('Capa do curso.png', vim.api.nvim_buf_get_name(0))]]) == vault .. '/Imagens/Capa do curso.png')
 local converted = t.lua([[return require('yandevim.notes').image(vim.api.nvim_buf_get_name(0), 'Capa do curso.png')]])
 expect('and gives it to the terminal as PNG', converted and vim.fn.readblob(converted, 0, 4) == vim.fn.readblob(root .. '/images/lesson-page.png', 0, 4), converted)
