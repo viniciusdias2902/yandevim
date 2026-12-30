@@ -23,13 +23,9 @@ local PLACE = vim.fn.nr2char(0x10EEEE, true)
 
 --- Whether the terminal can do it. The option `drawing` of lua/config/yande.lua decides if it is fixed.
 function M.works()
-  local choice = require('config.yande').drawing
+  local choice = require('yandevim.options').drawing
   if choice == 'text' or not vim.api.nvim_ui_send then return false end
-  if choice == 'image' then return true end
-  local env = vim.env
-  if env.TMUX or env.ZELLIJ or env.NVIM then return false end
-  local term = (env.TERM or '') .. ' ' .. (env.TERM_PROGRAM or '')
-  return env.KITTY_WINDOW_ID ~= nil or term:find('ghostty') ~= nil or term:find('kitty') ~= nil
+  return choice == 'image' or require('yandevim.terminal').images()
 end
 
 -- ── PNG ─────────────────────────────────────────────────────────────────────

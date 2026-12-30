@@ -30,9 +30,9 @@ function M.new(window, ex, on_finish, files)
   local r = setmetatable({ window = window, ex = ex, on_finish = on_finish, typed = {}, goals = {}, step = 0, par = ex.par or M.count(ex.sol or '') }, R)
   local win = window()
   if ex.project then
-    r.project = require('yandevim.project').open(ex.project, files, window)
+    r.project = require('yandevim.practice.project').open(ex.project, files, window)
     -- The exercises of the project game have no list of their own: the task is to reach the file between backticks.
-    r.tasks = ex.id:match('^projeto%-') and { function(p) return p.current() == ex.tasks[1]:match('`(.-)`') end } or require('yandevim.tasks')(ex.id) or {}
+    r.tasks = ex.id:match('^projeto%-') and { function(p) return p.current() == ex.tasks[1]:match('`(.-)`') end } or require('yandevim.practice.tasks')(ex.id) or {}
     api.nvim_win_call(win, function()
       vim.cmd.edit(vim.fn.fnameescape(ex.open))
       api.nvim_win_set_cursor(0, locate(r.project.text(ex.open), ex.start))

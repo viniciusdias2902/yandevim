@@ -1,15 +1,26 @@
---- What was chosen inside the editor: who speaks for her and the languages. Kept in the data folder, out of the configuration.
+--- What was chosen inside the editor: who speaks for her, the languages, the girl, the theme and the folder of the notes.
+--- Kept in the data folder, out of the configuration.
+local options, store = require('yandevim.options'), require('yandevim.store')
 local M = { path = vim.fs.joinpath(vim.fn.stdpath('data'), 'settings.json') }
 
-function M.read()
-  local ok, d = pcall(function() return vim.json.decode(table.concat(vim.fn.readfile(M.path), '\n')) end)
-  return ok and type(d) == 'table' and d or {}
-end
+function M.read() return store.read(M.path) end
 
 --- Saves the given fields and keeps the others.
 function M.save(changes)
-  vim.fn.mkdir(vim.fs.dirname(M.path), 'p')
-  vim.fn.writefile({ vim.json.encode(vim.tbl_extend('force', M.read(), changes)) }, M.path)
+  if store.write(M.path, vim.tbl_extend('force', M.read(), changes)) then return end
+  vim.notify(require('yandevim.lang').ui('Could not save your choice to ') .. M.path, vim.log.levels.WARN)
+end
+
+--- The value fixed in lua/config/yande.lua, if it is one of `names`. 'auto' is not.
+function M.fixed(field, names)
+  local value = options[field]
+  return names[value] and value or nil
+end
+
+--- The value that counts: the fixed one or the one picked in the editor. Without any, nil.
+function M.choice(field, names)
+  local saved = M.read()[field]
+  return M.fixed(field, names) or names[saved] and saved or nil
 end
 
 return M

@@ -151,6 +151,15 @@ expect('Obsidian counts too', vim.deep_equal(ps('/Applications/Obsidian.app/Cont
 expect('and on Linux', vim.deep_equal(ps('systemd\ncode\nzeditor\n'), { 'VS Code', 'Zed' }))
 expect('without mistaking it for others', #ps('/Applications/MaCursor.app/Contents/MacOS/MaCursor\n/Applications/Visual Studio Code.app/Contents/Frameworks/x\ncodesign\n') == 0)
 
+-- A name that is not local by mistake, as when a function moves to another file, only fails when that line runs.
+local GLOBALS = {}
+for _, name in ipairs(vim.split('vim require pairs ipairs type tonumber tostring pcall unpack string table math setmetatable assert error select next package os io debug coroutine Snacks', ' ')) do GLOBALS[name] = true end
+for name in vim.fs.dir(root .. '/lua', { depth = 4 }) do if name:match('%.lua$') and not name:match('personal') then
+  local listing = {}
+  require('jit.bc').dump(assert(loadfile(root .. '/lua/' .. name)), { write = function(_, ...) vim.list_extend(listing, { ... }) end, flush = function() end, close = function() end }, true)
+  for kind, global in table.concat(listing):gmatch('(G[GS]ET)[^\n]*; "([%w_]+)"') do expect(('%s: %s of the global %s'):format(name, kind, global), kind == 'GGET' and GLOBALS[global]) end
+end end
+
 -- She only threatens. She writes her own data and, only when asked, renames notes and saves pasted images.
 -- The only programs are curl, claude, codex, the login, ps and the ones for the images of the notes.
 for name, kind in vim.fs.dir(root .. '/lua/yandevim', { depth = 2 }) do if kind == 'file' then
@@ -220,7 +229,7 @@ expect('j moves through the menu', t.lua('return vim.fn.line(".")') == line + 2)
 local function scene() return t.lua([[return require('yandevim.figure').playing() or 'normal']]) end
 t.rq('nvim_input', '<Up>'); vim.wait(300)
 expect('an arrow still moves, and she takes the knife', t.lua('return vim.fn.line(".")') == line + 1 and scene() == 'arrows')
-expect('and says something about it', t.lua([[local y = require('yandevim') return vim.tbl_contains(require('yandevim.lang').words('pt').speech.arrows, y.state.saying)]]))
+expect('and says something about it', t.lua([[local y = require('yandevim.session') return vim.tbl_contains(require('yandevim.lang').words('pt').speech.arrows, y.state.saying)]]))
 t.rq('nvim_input', 'k'); vim.wait(200)
 expect('k makes her put it away', scene() == 'putaway')
 expect('and she goes back to normal', vim.wait(5000, function() return t.lua([[return require('yandevim.arrows').state == nil]]) end, 50) and vim.wait(1000, function() return scene() == 'normal' end, 30))
@@ -229,15 +238,15 @@ t.rq('nvim_input', 'gg'); vim.wait(100); t.rq('nvim_input', 'c'); vim.wait(300)
 t.rq('nvim_input', 'oi<CR>')
 expect('without a key she complains', vim.wait(5000, function() local s = t.screen() return s:find('ensaiei') or s:find('IA') or s:find('Claude') end, 40) and t.sees('você: oi'), t.screen())
 t.lua([[RUNNING = { 'VS Code' }]])
-expect('she catches VS Code open', vim.wait(9000, function() return t.lua([[local y = require('yandevim') return #y.running == 1 and y.state.saying:find('VS Code') ~= nil and y.state.you == nil]]) end, 50) and t.sees('furiosa'), t.screen())
-t.lua([[RUNNING = {} require('yandevim').look()]])
-expect('and calms down when it closes', t.lua([[local y = require('yandevim') return #y.running == 0 and (y.state.saying:find('Fechou') or y.state.saying:find('morreu')) ~= nil]]))
+expect('she catches VS Code open', vim.wait(9000, function() return t.lua([[local y = require('yandevim.session') return #y.running == 1 and y.state.saying:find('VS Code') ~= nil and y.state.you == nil]]) end, 50) and t.sees('furiosa'), t.screen())
+t.lua([[RUNNING = {} require('yandevim.watch').look()]])
+expect('and calms down when it closes', t.lua([[local y = require('yandevim.session') return #y.running == 0 and (y.state.saying:find('Fechou') or y.state.saying:find('morreu')) ~= nil]]))
 t.rq('nvim_input', '<Esc>n'); vim.wait(300)
-t.lua([[vim.cmd('doautocmd FocusLost') NOTICES = {} vim.notify = function(m) NOTICES[#NOTICES + 1] = m end RUNNING = { 'VS Code' } require('yandevim').look()]])
+t.lua([[vim.cmd('doautocmd FocusLost') NOTICES = {} vim.notify = function(m) NOTICES[#NOTICES + 1] = m end RUNNING = { 'VS Code' } require('yandevim.watch').look()]])
 expect('out of the homepage, the notice waits for you to come back', t.lua('return #NOTICES') == 0)
-t.lua([[vim.cmd('doautocmd FocusGained') require('yandevim').look()]])
+t.lua([[vim.cmd('doautocmd FocusGained') require('yandevim.watch').look()]])
 expect('and shows up only once', t.lua('return #NOTICES') == 1 and t.lua('return NOTICES[1]'):find('VS Code') ~= nil)
-t.lua([[RUNNING = {} require('yandevim').look()]])
+t.lua([[RUNNING = {} require('yandevim.watch').look()]])
 expect('a new file is back to normal', t.lua([[return vim.wo.number and vim.bo.filetype == '' and vim.bo.modifiable]]))
 t.rq('nvim_input', ' h'); vim.wait(300)
 expect('Space h goes back to her', t.lua('return vim.bo.filetype') == 'yandevim')
@@ -250,7 +259,7 @@ expect('no errors', t.lua([[return vim.v.errmsg]]) == '', t.lua([[return vim.fn.
 t.close()
 
 t = open('', nil, nil, "RUNNING = { 'VS Code' } " .. with_rival)
-expect('starts furious if it is already open', vim.wait(5000, function() return t.lua([[local y = require('yandevim') return #y.running == 1 and y.state.saying:find('VS Code') ~= nil]]) end, 40) and t.sees('furiosa'), t.screen())
+expect('starts furious if it is already open', vim.wait(5000, function() return t.lua([[local y = require('yandevim.session') return #y.running == 1 and y.state.saying:find('VS Code') ~= nil]]) end, 40) and t.sees('furiosa'), t.screen())
 t.close()
 
 end
@@ -306,25 +315,25 @@ expect('the letters still move and send her away', at():match('^2:') and vim.wai
 t.rq('nvim_input', '<Up>'); vim.wait(300)
 expect('a dead arrow brings her back, with the knife as it was', visit()[2] == 'angry' and at():match('^2:') and t.lua([[return require('yandevim.figure').playing()]]) == 'blood', at())
 t.rq('nvim_input', 'l'); vim.wait(6000, function() return visit()[2] == 'away' end, 40)
-t.lua([[require('yandevim').open(true)]]); vim.wait(200)
-local item = t.lua([[return require('yandevim').item]])
+t.lua([[require('yandevim').open()]]); vim.wait(200)
+local item = t.lua([[return require('yandevim.homepage').item]])
 t.rq('nvim_input', '<Down>'); vim.wait(200)
-expect('on the homepage too', t.lua([[return require('yandevim').item]]) == item)
+expect('on the homepage too', t.lua([[return require('yandevim.homepage').item]]) == item)
 t.rq('nvim_input', 'j'); vim.wait(100)
-expect('where j still works', t.lua([[return require('yandevim').item]]) == item + 1)
+expect('where j still works', t.lua([[return require('yandevim.homepage').item]]) == item + 1)
 t.rq('nvim_command', 'edit ' .. tmp .. '/soma.lua'); vim.wait(6000, function() return visit()[2] == 'away' end, 40)
 expect('no errors with the arrows', t.lua([[return vim.v.errmsg]]) == '' and visit()[1] == 0, t.lua([[return vim.fn.execute('messages')]]))
 t.rq('nvim_win_set_cursor', 0, { 2, 6 })
 local p1 = question(' y', 'como apago isto?')
 expect('the question takes the code and the cursor', p1:find('como apago isto?', 1, true) and p1:find('>   2  local function soma', 1, true) and p1:find('Cursor on line 2 (marked with >), column 7, on top of "f"', 1, true), p1:sub(-900))
 expect('and the configuration, with the keymaps', p1:find('<Space>e  Explorador', 1, true) and p1:find("map('H'", 1, true) and p1:find('grn', 1, true), p1:sub(1, 3000))
-expect('the panel shows up with her face', t.sees('Até o coração parou.') and t.sees('Esc fecha') and t.lua([[return #vim.api.nvim_buf_get_extmarks(require('yandevim').panel.buf, -1, 0, -1, {})]]) > 100, t.screen())
+expect('the panel shows up with her face', t.sees('Até o coração parou.') and t.sees('Esc fecha') and t.lua([[return #vim.api.nvim_buf_get_extmarks(require('yandevim.panel').current.buf, -1, 0, -1, {})]]) > 100, t.screen())
 expect('and the cursor stays in the code', t.lua([[return vim.fn.expand('%:t') .. vim.fn.line('.') .. vim.fn.mode()]]) == 'soma.lua2n')
 local faces = {}
-vim.wait(3500, function() faces[t.lua([[return table.concat(vim.api.nvim_buf_get_lines(require('yandevim').panel.buf, 0, -1, false), '\n')]])] = true return false end, 50)
+vim.wait(3500, function() faces[t.lua([[return table.concat(vim.api.nvim_buf_get_lines(require('yandevim.panel').current.buf, 0, -1, false), '\n')]])] = true return false end, 50)
 expect('the face moves', vim.tbl_count(faces) >= 3, vim.tbl_count(faces) .. ' frames')
 t.rq('nvim_input', '<Esc>'); vim.wait(200)
-expect('Esc closes it', t.lua([[return require('yandevim').panel == nil and #vim.api.nvim_list_wins() == 1]]))
+expect('Esc closes it', t.lua([[return require('yandevim.panel').current == nil and #vim.api.nvim_list_wins() == 1]]))
 t.rq('nvim_input', ' Y'); vim.wait(200)
 expect('Space Y shows it again', t.sees('Até o coração parou.'), t.screen())
 local p2 = question('jVj y', 'e isto?')
@@ -411,7 +420,7 @@ expect('Codex goes with no shell, read-only and continues the conversation', cx[
   and not cx[1]:find('resume', 1, true) and cx[2]:find('resume \nconversation-1 \n- \n', 1, true) and vim.endswith(cx[2], 'oi de novo'), vim.inspect(cx))
 vim.wait(5000, function() return not t.lua([[return require('yandevim.chat').busy]]) end, 40)
 t.rq('nvim_input', 'c'); vim.wait(300); t.rq('nvim_input', 'deslogar<CR>'); vim.wait(800)
-expect('with no login in Codex she uses the canned lines', t.lua([[local y = require('yandevim') for i = 1, 40 do if vim.tbl_contains({ require('yandevim.speech').line('quiet') }, y.state.saying) then return true end end return false]]), t.screen())
+expect('with no login in Codex she uses the canned lines', t.lua([[local y = require('yandevim.session') for i = 1, 40 do if vim.tbl_contains({ require('yandevim.speech').line('quiet') }, y.state.saying) then return true end end return false]]), t.screen())
 expect('no errors with both', t.lua([[return vim.v.errmsg]]) == '', t.lua([[return vim.fn.execute('messages')]]))
 t.close()
 t = open('', nil, nil, without_rival)
@@ -488,22 +497,26 @@ t.close()
 local en, pt = require('yandevim.lang.en'), require('yandevim.lang.pt')
 local function formats(s) return table.concat(vim.iter(s:gmatch('%%[%d.]*[sdf%%]')):totable(), ' ') end
 local used = {}
+local everything = ''
 for _, folder in ipairs { '/lua/yandevim', '/lua/config' } do
-  for name in vim.fs.dir(root .. folder) do
-    if name:match('%.lua$') and name then
+  for name in vim.fs.dir(root .. folder, { depth = 2 }) do
+    if name:match('%.lua$') and not name:match('^lang/') then
       local code = table.concat(vim.fn.readfile(root .. folder .. '/' .. name), '\n')
+      everything = everything .. code
       for _, quote in ipairs { "'", '"' } do
         for _, f in ipairs { 'ui', 'her' } do for text in code:gmatch('%f[%w_]' .. f .. '%(' .. quote .. '([^' .. quote .. '\n]*)' .. quote .. '%)') do used[text] = name end end
       end
     end
   end
 end
-for _, item in ipairs { 'happy', 'suspicious', 'furious', 'open file', 'language', 'quit' } do used[item] = 'init.lua' end
+for _, item in ipairs { 'happy', 'suspicious', 'furious' } do used[item] = 'mood.lua' end
+for _, item in ipairs(require('yandevim.menu')) do used[item[2]] = 'menu.lua' end
 expect('finds the texts of the interface', vim.tbl_count(used) > 100, vim.tbl_count(used))
 for text, name in pairs(used) do
   local same = vim.tbl_contains({ 'Homepage', 'Cheatsheet', 'cheatsheet', 'Modus Vivendi' }, text)
   expect(('%s: "%s" has a translation'):format(name, text), same or pt.strings[text] and formats(pt.strings[text]) == formats(text))
 end
+for text in pairs(pt.strings) do expect(('"%s" is still used'):format(text), everything:find(text, 1, true) or everything:find((text:gsub("'", "\\'")), 1, true)) end
 for kind, lines in pairs(pt.speech) do
   expect('English has ' .. kind, en.speech[kind] and #en.speech[kind] > 0)
   for _, l in ipairs(vim.list_extend(vim.list_slice(lines), en.speech[kind] or {})) do expect(kind .. ' has one format: ' .. l, formats(l) == formats(lines[1])) end
@@ -519,7 +532,7 @@ end
 t = open('', nil, nil, languages('mixed', 'en', 'pt') .. with_rival)
 expect('the menu in English and her in Portuguese', t.sees('open folder') and t.sees('furiosa') and t.sees('min hoje') and not t.screen():find('abrir pasta', 1, true), t.screen())
 expect('the keymaps are in English', t.lua([[return vim.fn.maparg('<leader>e', 'n', false, true).desc .. vim.fn.maparg('<leader>y', 'n', false, true).desc]]) == 'ExplorerAsk her')
-expect('and the persona in Portuguese', t.lua([[return require('yandevim').state.persona]]):find('português do Brasil', 1, true))
+expect('and the persona in Portuguese', t.lua([[return require('yandevim.session').state.persona]]):find('português do Brasil', 1, true))
 t.rq('nvim_input', 'v')
 expect('the course follows her', t.sees('Curso de Vim') and t.sees('modos e movimento básico'), t.screen())
 t.rq('nvim_input', 'q'); vim.wait(200)

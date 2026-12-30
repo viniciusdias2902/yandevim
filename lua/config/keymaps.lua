@@ -7,7 +7,7 @@ local pick = Snacks.picker
 
 map('<Esc>', function()
   vim.cmd.nohlsearch()
-  require('yandevim').close()
+  require('yandevim.panel').close()
 end, ui("Clear the search highlight and close Yandevim's answer"))
 
 -- Windows, without Ctrl-w
@@ -34,6 +34,12 @@ map('<leader>sh', function() pick.help() end, ui('Search the help'))
 map('<leader>?', function() pick.keymaps() end, ui('List of keymaps'))
 
 map('<leader>r', function() require('config.run').file() end, ui('Run the file (Python, JavaScript, shell, Lua)'))
+
+-- Yandevim
+map('<leader>h', function() require('yandevim').open() end, ui('Homepage'))
+map('<leader>y', function() require('yandevim.talk').open() end, ui('Ask her'), { 'n', 'x' })
+map('<leader>Y', function() require('yandevim.talk').review() end, ui('See her last answer'))
+map('<leader>t', function() require('yandevim.practice').open() end, ui('Practice with her'))
 
 -- Notes, in the format of Obsidian. Inside a note, Enter opens the link and Space x marks the task.
 local notes = function(name) return function() require('yandevim.notes')[name]() end end

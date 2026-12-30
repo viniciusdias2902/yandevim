@@ -4,7 +4,7 @@
 local M = { ORDER = { 'redhead', 'neighbor', 'goth', 'modus' }, NAMES = { redhead = 'Redhead', neighbor = 'Neighbor', goth = 'Goth', modus = 'Modus Vivendi' } }
 
 --- With true, the background is the one of the terminal, which may be transparent.
-M.transparent = false
+M.transparent = require('yandevim.options').transparent
 
 M.themes = {
   redhead = {
@@ -72,9 +72,7 @@ M.themes = {
 
 --- The theme in use and what was chosen: a name or 'auto', which is the one of the girl on screen.
 function M.choice()
-  local fixed = require('config.yande').theme
-  local v = M.themes[fixed] and fixed or require('yandevim.settings').read().theme
-  return M.themes[v] and v or 'auto'
+  return require('yandevim.settings').choice('theme', M.themes) or 'auto'
 end
 function M.resolve(choice)
   return M.themes[choice] and choice or require('yandevim.figure').girl()

@@ -1,18 +1,16 @@
 --- Her drawing in motion: she breathes, blinks, talks, reacts and lets out hearts.
 --- image.lua shows each picture as an image, and picture.lua as characters where the terminal has no images.
 local picture, image, film = require('yandevim.picture'), require('yandevim.image'), require('yandevim.film')
+local options, settings, terminal = require('yandevim.options'), require('yandevim.settings'), require('yandevim.terminal')
 local M = { GIRLS = { 'redhead', 'neighbor', 'goth' }, NAMES = { redhead = 'Redhead', neighbor = 'Neighbor', goth = 'Goth' } }
-M.outfit, M.STEP, M.t, M.animate = '', 83, 0, true
+M.outfit, M.STEP, M.t, M.animate = '', 83, 0, options.animate
 local reaction, hearts, chosen = nil, {}, nil
 
 -- ── Which Yandevim ─────────────────────────────────────────────────────────────
 
 --- The girl fixed in lua/config/yande.lua or the one picked on the homepage.
 function M.girl()
-  if not chosen then
-    local fixed, saved = require('config.yande').girl, require('yandevim.settings').read().girl
-    chosen = M.NAMES[fixed] and fixed or M.NAMES[saved] and saved or M.GIRLS[1]
-  end
+  chosen = chosen or settings.choice('girl', M.NAMES) or M.GIRLS[1]
   return chosen
 end
 function M.use(girl) chosen = M.NAMES[girl] and girl or nil end
@@ -38,14 +36,11 @@ function M.fit(area, width, height, least)
   return h >= least and M.size(area, h) or nil
 end
 
---- Octants need a terminal that draws them by itself, because few fonts have them.
+--- Whether the drawing made of characters uses octants, which have more detail. The option `blocks` decides if it is fixed.
 function M.octants()
-  local choice = require('config.yande').blocks
+  local choice = options.blocks
   if choice == 'octants' or choice == 'quadrants' then return choice == 'octants' end
-  local env = vim.env
-  if env.TMUX or env.ZELLIJ or env.NVIM then return false end
-  local term = (env.TERM or '') .. ' ' .. (env.TERM_PROGRAM or '')
-  return env.KITTY_WINDOW_ID ~= nil or term:find('ghostty') ~= nil or term:find('kitty') ~= nil or term:find('^foot') ~= nil
+  return terminal.octants()
 end
 
 --- Whether she is an image or characters.

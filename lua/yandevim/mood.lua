@@ -1,5 +1,6 @@
 --- How much Yandevim likes you. It depends on the days and minutes of use and on the other editors installed.
 --- It lives in a file on this machine: minutes per day, with no file or project names.
+local store = require('yandevim.store')
 local M = { path = vim.fs.joinpath(vim.fn.stdpath('data'), 'mood.json') }
 M.legacy = vim.fs.joinpath(vim.fn.stdpath('data'), 'yande.json') -- where older versions kept it. Only read.
 local DAY = 86400
@@ -14,8 +15,8 @@ end
 function M.read()
   local days = {}
   for _, p in ipairs { M.legacy, M.path } do
-    local ok, d = pcall(function() return vim.json.decode(table.concat(vim.fn.readfile(p), '\n')) end)
-    local list = ok and type(d) == 'table' and (d.days or d.dias)
+    local d = store.read(p)
+    local list = d.days or d.dias
     for k, v in pairs(type(list) == 'table' and list or {}) do
       if type(k) == 'string' and type(v) == 'number' then days[k] = math.max(v, days[k] or 0) end
     end
@@ -27,12 +28,7 @@ end
 function M.add(minutes)
   local days, today = M.read(), day(os.time())
   days[today] = (days[today] or 0) + minutes
-  return pcall(function()
-    vim.fn.mkdir(vim.fs.dirname(M.path), 'p')
-    local fresh = M.path .. '.' .. vim.fn.getpid()
-    vim.fn.writefile({ vim.json.encode({ days = days }) }, fresh)
-    assert(vim.uv.fs_rename(fresh, M.path))
-  end)
+  return store.write(M.path, { days = days })
 end
 
 --- { points = 0..100, mood, streak, today, week, away }. `away` is the days without showing up before today.

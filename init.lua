@@ -19,7 +19,7 @@ require('config.lsp')
 require('config.keymaps')
 require('yandevim.notes').setup()
 
-require('yandevim').setup(require('config.yande'))
+require('yandevim').setup()
 
 -- What is only yours goes in lua/config/personal.lua. Git ignores it.
 local ok, problem = pcall(require, 'config.personal')

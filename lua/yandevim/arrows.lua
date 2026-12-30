@@ -1,11 +1,11 @@
 --- The arrow keys. Using one makes her take the knife: where she already is, or in the corner of the screen over the code.
 --- h, j, k and l make her put it away, and in the corner she leaves little by little.
 --- Going on with the arrows for a few seconds has a price: they stop working until Neovim starts again. While inserting text they are free.
-local figure, screen, speech = require('yandevim.figure'), require('yandevim.screen'), require('yandevim.speech')
+local figure, homepage, options = require('yandevim.figure'), require('yandevim.homepage'), require('yandevim.options')
+local screen, session, speech = require('yandevim.screen'), require('yandevim.session'), require('yandevim.speech')
 local api = vim.api
 local M = { state = nil, dead = false } -- the state is nil, 'angry', 'calming' or 'leaving'. `dead` is about the arrows
 M.PATIENCE, M.PRESSES = 2500, 4 -- how long and how many arrows she takes after she shows up
-local host -- what the homepage offers: options, on_screen, on_homepage, speak, draw, animate
 local visit = { alpha = 0 }
 
 local ARROWS = { ['<Up>'] = true, ['<Down>'] = true, ['<Left>'] = true, ['<Right>'] = true }
@@ -13,6 +13,9 @@ local LETTERS = { h = true, j = true, k = true, l = true }
 -- After these, the letter is what they look for, and not a movement.
 local WAITS = { f = true, F = true, t = true, T = true, r = true, m = true, q = true, ["'"] = true, ['`'] = true, ['"'] = true, ['@'] = true }
 local LEAVE, TALK = 1900, 7000
+
+function M.alive() return M.state ~= nil end
+M.visible = M.alive
 
 local function close(name)
   local win = visit[name]
@@ -29,7 +32,7 @@ end
 
 local function tell(kind)
   visit.saying, visit.upto = speech.line(kind), figure.t + TALK
-  if host.on_homepage() then host.speak(visit.saying) end
+  if homepage.visible() then session.speak(visit.saying) end
 end
 
 function M.angry()
@@ -37,8 +40,8 @@ function M.angry()
   M.state, M.since, M.count = 'angry', vim.uv.now(), 1
   figure.play(M.dead and 'blood' or 'arrows')
   tell(M.dead and 'arrows_dead' or 'arrows')
-  host.animate()
-  host.draw()
+  if session.focused then session.animate() end
+  session.draw()
 end
 
 --- The arrows are over. It lasts until Neovim starts again, and nothing is saved.
@@ -47,7 +50,7 @@ function M.kill()
   M.dead = true
   figure.play('blood')
   tell('arrows_dead')
-  host.draw()
+  session.draw()
 end
 
 function M.calm()
@@ -57,7 +60,7 @@ function M.calm()
     M.state = 'calming'
     figure.play(M.dead and 'putaway_blood' or 'putaway')
   else M.state = nil; figure.play() end
-  host.draw()
+  session.draw()
 end
 
 local function window(name, config, z)
@@ -87,7 +90,7 @@ function M.draw()
   end
   local H = math.min(20, math.floor(vim.o.lines * 0.48))
   local size = figure.size('whole', H)
-  local away = host.on_screen() or H < 9 or vim.o.columns < size.width + 30
+  local away = session.visible(M) or H < 9 or vim.o.columns < size.width + 30
   if M.state == 'leaving' and (away or figure.t - visit.since >= LEAVE) then
     M.state = nil
     figure.play()
@@ -124,9 +127,8 @@ function M.draw()
   settle(visit.bubble, bubble)
 end
 
-function M.setup(h)
-  host = h
-  if not h.options.arrows then return end
+function M.setup()
+  if not options.arrows then return end
   local before
   vim.on_key(function(_, typed)
     if not typed or typed == '' then return end

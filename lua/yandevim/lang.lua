@@ -7,11 +7,11 @@ local system = vim.v.lang:match('^pt') and 'pt' or 'en'
 
 --- The language fixed in lua/config/yande.lua, the one picked on the homepage or the one of the system.
 function M.load()
-  local config, saved = require('config.yande'), settings.read()
-  local function fixed(field) return M.NAMES[config[field]] and config[field] or M.NAMES[saved[field]] and saved[field] end
-  M.editor, M.speech = fixed('language') or system, fixed('speech') or fixed('language') or system
+  local chosen = settings.choice('language', M.NAMES)
+  M.editor = chosen or system
+  M.speech = settings.choice('speech', M.NAMES) or M.editor
   -- Neovim's own messages follow a language that was chosen. The locale may not exist on this machine.
-  if fixed('language') then pcall(vim.cmd.language, 'messages', LOCALES[M.editor]) end
+  if chosen then pcall(vim.cmd.language, 'messages', LOCALES[M.editor]) end
 end
 
 function M.words(language) return require('yandevim.lang.' .. language) end
