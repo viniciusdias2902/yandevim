@@ -94,10 +94,15 @@ class Head{
     for(const l of[[[0,0],[-40,-44],[-92,-56],[-108,-14],[-88,28],[-40,20],[0,8]],[[4,0],[40,-48],[92,-64],[110,-20],[92,24],[44,18],[4,8]]]){s.fill([l.map(P)],K,()=>s.soft([[l[0],[l[3][0]*.7,l[3][1]*.2+6],l[4],[l[5][0],l[5][1]+24]].map(P)],D));s.line(l.map(P),4.2*this.z,L,.5,.5);s.line([[0,2],[l[2][0]*.35,-14],[l[2][0]*.62,-20]].map(P),3*this.z,L,.4,0)}
     const n=[[-13,-14],[2,-19],[16,-12],[17,12],[2,18],[-13,12],[-13,-14]].map(P);s.fill([n],K);s.line(n,3.8*this.z,L,.7,.7)}
 }
+// What is left on the blade: the end of it red, with three drops that run down and fall behind the hand
+const stain=(s,T)=>{const run=i=>{const t=(T*.8/6.28319*2+i/3)%1;return t*t*(3-2*t)*70},R='#c4122f',D='#8d0a22'
+  s.soft([[[-90,-300],[-90,-500],[60,-500],[60,-208],[34,-196],[22,-150+run(0)*.5],[12,-146+run(0)*.5],[4,-214],[-8,-236],[-14,-176+run(1)*.6],[-25,-172+run(1)*.6],[-32,-244],[-44,-262],[-50,-226+run(2)*.4],[-59,-224+run(2)*.4],[-66,-290]]],R)
+  s.soft([[[8,-500],[8,-230],[18,-176],[40,-200],[40,-500]]],D);s.soft([[[-44,-330],[-28,-392],[-22,-388],[-34,-318]]],'#f0627a')
+  for(const[X,Y,r]of[[-34,-120,7],[8,-92,5],[-12,-60,4]])s.soft([[[X-r,Y],[X,Y-r*1.6],[X+r,Y],[X,Y+r]]],R)}
 function knife(s,x,y,z,a,T,o={}){const at=q=>{const u=q[0]*z*(o.flip?-1:1),v=q[1]*z;return[x+u*cos(a)-v*sin(a),y+u*sin(a)+v*cos(a)]},L='#1d1a30',ln=(p,w,...r)=>s.line(p,w*z,...r);s.warp=at
   if(o.rod){const R=o.rod,A=[[-11,172],[-10,-60],[-7,-R]],B=[[7,-R],[10,-60],[11,172]];s.fill([A,B],'#f0bd78',()=>s.soft([[[1,190],[1,-R-9],[30,-R-9],[30,190]]],'#a06c38'));ln(A,4,L,.7,.8);ln(B,4,L,.8,.7);const t=[[-11,-R+38],[-13,-R],[0,-R-15],[13,-R],[11,-R+38],[-11,-R+38]];s.fill([t],'#17121f');ln(t,4,L,.8,.8);const g=[[-15,-30],[-15,172],[15,172],[15,-30],[-15,-30]];s.fill([[g[0],g[1]],[g[2],g[3]]],'#3a2530');ln([g[0],g[1]],4,L,.8,.8);ln([g[2],g[3]],4,L,.8,.8);ln([g[3],g[0]],4,L,.8,.8)}else{
   const H=[[-20,-16],[-23,70],[-18,170],[18,172],[22,70],[20,-16]];s.fill([H],'#2b2029',()=>s.line([[-10,4],[-12,80],[-8,166]],7*z,'#58434f'));ln(H,4,L,.6,.6)
-  const E=[[-62,-14],[-66,-160],[-58,-300],[-26,-400],[26,-470]],S=[[26,-470],[27,-240],[26,-14]];s.fill([E,S,[[26,-14],[0,-14],[-62,-14]]],'#c3cde4',()=>{s.soft([[[-90,-10],[-90,-300],[-60,-420],[26,-470]],[[26,-470],[-12,-388],[-40,-292],[-47,-160],[-44,-10]]],'#fbfdff');s.soft([[[6,-500],[4,-200],[8,0],[40,0],[40,-500]]],'#8c9abd');const y=120-((T*.8/6.28319)%1)*760;s.soft([[[-90,y+20],[60,y-24],[60,y+20],[-90,y+64]]],'#ffffffee');s.soft([[[-90,y+78],[60,y+34],[60,y+44],[-90,y+88]]],'#ffffffdd');ln([[-44,-14],[-47,-160],[-40,-292],[-12,-388],[24,-462]],2.6,'#7f8cb0',.6,.1)});ln(E,4.6,L,.5,.3);ln(S,4.8,L,.3,.5);ln([[-62,-14],[-20,-13],[26,-14]],4.4,L,.8,.8)}
+  const E=[[-62,-14],[-66,-160],[-58,-300],[-26,-400],[26,-470]],S=[[26,-470],[27,-240],[26,-14]];s.fill([E,S,[[26,-14],[0,-14],[-62,-14]]],'#c3cde4',()=>{s.soft([[[-90,-10],[-90,-300],[-60,-420],[26,-470]],[[26,-470],[-12,-388],[-40,-292],[-47,-160],[-44,-10]]],'#fbfdff');s.soft([[[6,-500],[4,-200],[8,0],[40,0],[40,-500]]],'#8c9abd');const y=120-((T*.8/6.28319)%1)*760;s.soft([[[-90,y+20],[60,y-24],[60,y+20],[-90,y+64]]],'#ffffffee');s.soft([[[-90,y+78],[60,y+34],[60,y+44],[-90,y+88]]],'#ffffffdd');if(o.blood)stain(s,T);ln([[-44,-14],[-47,-160],[-40,-292],[-12,-388],[24,-462]],2.6,'#7f8cb0',.6,.1)});ln(E,4.6,L,.5,.3);ln(S,4.8,L,.3,.5);ln([[-62,-14],[-20,-13],[26,-14]],4.4,L,.8,.8)}
   if(o.hand){const S2=o.skin||SKIN;for(let i=0;i<4;i++){const Y=18+i*33,w=i===3?36:42;const p=[[34,Y],[0,Y-5],[-w+4,Y],[-w-4,Y+15],[-w+6,Y+30],[0,Y+31],[34,Y+30]];s.fill([p],S2.b,()=>s.soft([[[34,Y+22],[-w,Y+22],[-w,Y+36],[34,Y+36]]],S2.s));ln(p,3.6,S2.l,.6,.6)}
     const t=[[42,140],[52,70],[38,18],[14,-6],[-4,2],[2,22],[20,48],[24,100]];s.fill([t],S2.b);ln(t,3.8,S2.l,.4,.3)
     const A=[[-46,146],[-74,220],[-110,420]],B=[[110,420],[76,220],[62,136]];s.fill([A,B,[[62,136],[10,156],[-46,146]]],(o.cl||CL).b,()=>{s.soft([[[26,130],[40,240],[50,420],[140,420],[90,130]]],(o.cl||CL).s);for(const d of[14,25])s.line([[66,136+d],[10,156+d],[-52,146+d]],4*z,(o.cl||CL).w,1,1)});ln(A,4.6,(o.cl||CL).l,.6,.4);ln(B,4.6,(o.cl||CL).l,.4,.6);ln([[62,136],[10,156],[-46,146]],4.4,(o.cl||CL).l,.7,.7)}}
@@ -215,12 +220,30 @@ const SCENES={
   knife:w=>[w==='neighbor'?['#2a0a14','#6d1428']:w==='goth'?['#6d6284','#c58f9f']:['#e9d3dc','#f4e2dc'],{head:T=>({x:432,tilt:.05+sin(T*.8)*.02}),look:()=>ODD(-.1,.05),eye:{lid:.26,slant:w==='neighbor'?6:8},mouth:w==='goth'?'smirk':'smile',dark:w==='neighbor'?.85:0,prop:HOLD}],
   close:w=>[WHO[w].light,{head:T=>({x:392,y:374,z:1.6,tilt:.04,wind:.5}),look:(T,u)=>ODD(0,-.05)}],
   teacher:w=>[['#1f4a3c','#173a30'],{board:1,...LESSON[w],head:T=>({x:452,tilt:.03}),look:(T,u)=>{const k=pulse(u,.04,.3)+pulse(u,.54,.8);return ODD(-.75*k,.05-.3*k)},eye:{lid:.14,slant:5},mouth:'smile',brow:{y:-78,a:2},prop:(L,H,o)=>POINT(L,H,o,0,LESSON[w].cl)}],
-  laughing:w=>[['#ffe3c6','#ffc6c2'],{head:T=>({tilt:.1+sin(T*1.6)*.02,pitch:-.03,y:306+abs(sin(T*3.2))*-9}),shut:1,eye:{slant:2,h:76},hatch:1,blush:w==='goth'?'88':'aa',brow:{y:-78,a:-5,arch:12},...(w==='goth'?{mouth:'smile',lips:{w:19}}:{mouth:'open',open:T=>.45+.25*sin(T*3.2),lips:{w:25,y:108}})}],
+  laughing:w=>[['#ffe3c6','#ffc6c2'],{head:T=>({tilt:.1+sin(T*1.6)*.02,pitch:-.03,y:318-abs(sin(T*3.2))*34}),shut:1,eye:{slant:2,h:76},hatch:1,blush:w==='goth'?'88':'aa',brow:{y:-78,a:-5,arch:12},...(w==='goth'?{mouth:'smile',lips:{w:19}}:{mouth:'open',open:T=>.45+.25*sin(T*3.2),lips:{w:25,y:108}})}],
 }
 act('goth','moon',['#000','#000'],{head:()=>({x:432,tilt:.07,pitch:.16}),look:()=>({gx:0,gy:-.25}),eye:{lid:.33,slant:13},mouth:'smirk',lips:{w:21},brow:{y:-60,a:7,arch:4},blush:'00',prop:HOLD,after:(L,H,s)=>{
   tint(L,s.grad(['#6a5a8c','#5d4c80','#3d3158'],[390,0],[390,900]));rim(L,'#d9c8f2',-6,5);rim(L,'#d9c8f2',6,5)
   const g=L.g;L.warp=H.head;g.save();g.globalCompositeOperation='lighter'
   for(const e of[-1,1]){const at=(y,a,b)=>H.on(arc(e*90,y,a,b,0,PI*2,20));L.soft([at(8,30,32)],'#ff1f4a66',5);L.soft([at(12,60,48)],'#ff1f4a2e',22)}g.restore()}})
+
+// ── The arrow keys ──
+// Somebody used an arrow: she already has the knife, and shakes with anger. The mark on her hair is the one of manga.
+const vein=(L,H,s)=>{const T=H.T??0,k=1+.12*sin(T*6.4),X=262,Y=92;L.warp=q=>q;for(const[W,c]of[[22,'#2b0713'],[11,'#ff4a5e']])for(const[a,b]of[[-1,-1],[1,-1],[1,1],[-1,1]])L.line([[X+a*32*k,Y+b*10*k],[X+a*13*k,Y+b*13*k],[X+a*10*k,Y+b*32*k]],W,c,.7,.7)}
+const down=T=>cl((T-6.05)/.75)**1.6 // how far the knife has gone, in the scene where she puts it away
+const ANGRY={head:T=>({x:426+sin(T*16)*1.6,y:306,tilt:.05+sin(T*.8)*.015,pitch:.1}),look:()=>ODD(-.05,.05),eye:{lid:.27,slant:17,h:80},mouth:'pout',lips:{w:19},brow:{y:-55,a:15,arch:1},blush:'00',after:vein,
+  prop:(L,H,o,w)=>knife(L,150,640+sin(o.t*6.4)*7,.98,-.1+sin(o.t*3.2)*.05,o.t,{hand:1,cl:w.cl})}
+// She used it on the arrows. Now she is calm, and that is worse
+const DONE={...ANGRY,after:undefined,head:T=>({x:426,y:306+sin(T*.8)*3,tilt:.09+sin(T*.8)*.02,pitch:.12}),eye:{lid:.2,slant:4,h:80},mouth:'smile',lips:{w:26},brow:{y:-66,a:2,arch:6},dark:.5,
+  prop:(L,H,o,w)=>knife(L,150,640+sin(o.t*1.6)*5,.98,-.1+sin(o.t*.8)*.04,o.t,{hand:1,cl:w.cl,blood:1})}
+const LOWER={...ANGRY,after:undefined,head:T=>({x:mix(426,408,down(T)),y:306,tilt:.05,pitch:mix(.1,.05,down(T))}),prop:(L,H,o,w)=>knife(L,150-60*down(o.t),640+620*down(o.t),.98,-.1-.35*down(o.t),o.t,{hand:1,cl:w.cl,blood:o.blood})}
+const RELIEF={head:T=>({x:mix(390,408,cl((7.6-T)/.8)),tilt:.05*cl((7.6-T)/.8)}),mouth:'smile'}
+for(const w of Object.keys(WHO)){const[back]=SCENES.calm(w);act(w,'arrows',back,ANGRY)
+  act(w,'blood',back,DONE)
+  // Back to a smile, behind a blink. It ends where the calm scene starts
+  for(const[name,from]of[['putaway',LOWER],['putaway_blood',{...DONE,head:LOWER.head,prop:(L,H,o,w)=>LOWER.prop(L,H,{...o,blood:1},w)}]]){
+    act(w,'lower',back,from);act(w,'relief',back,RELIEF);const[lower,relief]=TAKES.splice(-2)
+    TAKES.push({who:w,name:w+' '+name,scene:name,frames:24,draw:(s,o)=>{const t=7.85398-2+o.t,shut=cl(abs(t-6.8)/.2);(t<6.8?lower:relief).draw(s,{...o,t,blink:shut})}})}}
 
 // ── What the editor shows ──
 // In class she wears other clothes. The glasses and the pointer go away with the laugh and with the knife.
