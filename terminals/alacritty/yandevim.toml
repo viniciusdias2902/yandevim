@@ -1,32 +1,32 @@
 # Yandevim for Alacritty
 [colors.primary]
-background = "#140508"
-foreground = "#ffeeee"
+background = "#0a0203"
+foreground = "#ffffff"
 
 [colors.cursor]
-cursor = "#ff1f3a"
-text = "#140508"
+cursor = "#ff5f59"
+text = "#0a0203"
 
 [colors.selection]
-background = "#5c1f2b"
-text = "#ffeeee"
+background = "#57212c"
+text = "#ffffff"
 
 [colors.normal]
-black = "#230d12"
-red = "#ff7a85"
-green = "#8fc98a"
-yellow = "#f0b45c"
-blue = "#a9b8dc"
-magenta = "#f5a3c0"
-cyan = "#9ccbd0"
-white = "#e8cdd1"
+black = "#1f1214"
+red = "#ff7f86"
+green = "#88ca9f"
+yellow = "#dfaf7a"
+blue = "#82b0ec"
+magenta = "#feacd0"
+cyan = "#9ac8e0"
+white = "#d9cccd"
 
 [colors.bright]
-black = "#a98389"
-red = "#ff9ea6"
-green = "#aadda5"
-yellow = "#ffcf85"
-blue = "#c9d4ee"
-magenta = "#ffc2d6"
+black = "#978689"
+red = "#ff9580"
+green = "#9cd6b0"
+yellow = "#fec43f"
+blue = "#c6daff"
+magenta = "#f0b9d4"
 cyan = "#bfe3e6"
-white = "#fff6f6"
+white = "#ffffff"

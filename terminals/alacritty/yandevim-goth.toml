@@ -1,0 +1,32 @@
+# Yandevim Goth for Alacritty
+[colors.primary]
+background = "#05030b"
+foreground = "#ffffff"
+
+[colors.cursor]
+cursor = "#b6a0ff"
+text = "#05030b"
+
+[colors.selection]
+background = "#3d2f5c"
+text = "#ffffff"
+
+[colors.normal]
+black = "#17141f"
+red = "#ff7f9f"
+green = "#6ae4b9"
+yellow = "#d2b580"
+blue = "#79a8ff"
+magenta = "#b6a0ff"
+cyan = "#9ac8e0"
+white = "#cfcad9"
+
+[colors.bright]
+black = "#8b8499"
+red = "#ff9ab3"
+green = "#93efcf"
+yellow = "#f0d59f"
+blue = "#a5c3ff"
+magenta = "#f78fe7"
+cyan = "#bfe3f2"
+white = "#ffffff"

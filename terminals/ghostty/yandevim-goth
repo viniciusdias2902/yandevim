@@ -1,0 +1,23 @@
+# Yandevim Goth for Ghostty
+palette = 0=#17141f
+palette = 1=#ff7f9f
+palette = 2=#6ae4b9
+palette = 3=#d2b580
+palette = 4=#79a8ff
+palette = 5=#b6a0ff
+palette = 6=#9ac8e0
+palette = 7=#cfcad9
+palette = 8=#8b8499
+palette = 9=#ff9ab3
+palette = 10=#93efcf
+palette = 11=#f0d59f
+palette = 12=#a5c3ff
+palette = 13=#f78fe7
+palette = 14=#bfe3f2
+palette = 15=#ffffff
+background = #05030b
+foreground = #ffffff
+cursor-color = #b6a0ff
+cursor-text = #05030b
+selection-background = #3d2f5c
+selection-foreground = #ffffff

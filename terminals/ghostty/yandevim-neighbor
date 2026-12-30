@@ -1,0 +1,23 @@
+# Yandevim Neighbor for Ghostty
+palette = 0=#1f1813
+palette = 1=#ff7f86
+palette = 2=#9cbd6f
+palette = 3=#dfaf7a
+palette = 4=#82b0ec
+palette = 5=#ffa28f
+palette = 6=#88ca9f
+palette = 7=#dcd0c2
+palette = 8=#96897c
+palette = 9=#ff9580
+palette = 10=#b5d389
+palette = 11=#fec43f
+palette = 12=#c6daff
+palette = 13=#feacd0
+palette = 14=#a8dcbb
+palette = 15=#ffffff
+background = #090502
+foreground = #ffffff
+cursor-color = #ff9580
+cursor-text = #090502
+selection-background = #523826
+selection-foreground = #ffffff

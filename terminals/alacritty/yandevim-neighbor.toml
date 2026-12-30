@@ -1,0 +1,32 @@
+# Yandevim Neighbor for Alacritty
+[colors.primary]
+background = "#090502"
+foreground = "#ffffff"
+
+[colors.cursor]
+cursor = "#ff9580"
+text = "#090502"
+
+[colors.selection]
+background = "#523826"
+text = "#ffffff"
+
+[colors.normal]
+black = "#1f1813"
+red = "#ff7f86"
+green = "#9cbd6f"
+yellow = "#dfaf7a"
+blue = "#82b0ec"
+magenta = "#ffa28f"
+cyan = "#88ca9f"
+white = "#dcd0c2"
+
+[colors.bright]
+black = "#96897c"
+red = "#ff9580"
+green = "#b5d389"
+yellow = "#fec43f"
+blue = "#c6daff"
+magenta = "#feacd0"
+cyan = "#a8dcbb"
+white = "#ffffff"
