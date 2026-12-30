@@ -27,7 +27,9 @@ local RUNNERS = {
 
 local opened -- the window from last time
 
+--- Runs the file, or closes the output when the cursor is in it.
 function M.file()
+  if opened == vim.api.nvim_get_current_win() and vim.bo.buftype == 'terminal' then return vim.cmd.close() end
   local buf = vim.api.nvim_get_current_buf()
   local how, name = RUNNERS[vim.bo[buf].filetype], vim.api.nvim_buf_get_name(buf)
   if not how then return vim.notify(ui('I run Python, JavaScript, TypeScript, shell and Lua. Not this.'), vim.log.levels.WARN) end
@@ -42,7 +44,7 @@ function M.file()
   opened = window
   vim.bo[output].bufhidden = 'wipe'
   vim.wo[window].number, vim.wo[window].relativenumber, vim.wo[window].signcolumn = false, false, 'no'
-  vim.wo[window].winbar = ' ' .. vim.fn.fnamemodify(name, ':.') .. ui('   q closes · Ctrl-c interrupts')
+  vim.wo[window].winbar = ' ' .. vim.fn.fnamemodify(name, ':.') .. ui('   Space r closes · Ctrl-c interrupts')
   vim.fn.jobstart(command, {
     term = true,
     on_exit = function()

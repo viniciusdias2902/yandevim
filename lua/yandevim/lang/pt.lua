@@ -179,7 +179,7 @@ return {
     ['I run Python, JavaScript, TypeScript, shell and Lua. Not this.'] = 'Eu rodo Python, JavaScript, TypeScript, shell e Lua. Isto aqui não.',
     ['Save it first, with :w name.py'] = 'Salve com :w nome.py antes.',
     ['Not installed: '] = 'Falta instalar: ',
-    ['   q closes · Ctrl-c interrupts'] = '   q fecha · Ctrl-c interrompe',
+    ['   Space r closes · Ctrl-c interrupts'] = '   Espaço r fecha · Ctrl-c interrompe',
     ['Close the output'] = 'Fechar a saída',
     ['happy'] = 'feliz',
     ['suspicious'] = 'desconfiada',
