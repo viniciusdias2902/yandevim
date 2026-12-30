@@ -191,7 +191,7 @@ A tecla líder é o Espaço. `Espaço ?` lista todos os atalhos.
 | `Espaço Espaço` | abre um arquivo pelo nome |
 | `Espaço /` | busca um texto no projeto |
 | `Espaço r` | salva e roda o arquivo: Python, com o ambiente virtual do projeto, JavaScript, TypeScript, shell e Lua. Quando termina, `Espaço r` de novo fecha a saída |
-| `Ctrl-/` | abre e fecha um terminal embaixo, na pasta do projeto. O que está rodando nele continua |
+| `Ctrl-/` | abre e fecha um terminal embaixo, na pasta do arquivo aberto. Cada pasta tem o seu, e o que está rodando nele continua |
 | `:curso` | curso, no índice. `:curso 4.1` vai direto para a lição. `:course` faz o mesmo |
 | `:treino` | treino. `:practice` faz o mesmo |
 

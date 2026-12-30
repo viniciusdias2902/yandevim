@@ -35,10 +35,22 @@ map('<leader>?', function() pick.keymaps() end, ui('List of keymaps'))
 
 map('<leader>r', function() require('config.run').file() end, ui('Run the file (Python, JavaScript, shell, Lua)'))
 
--- The same key opens and closes, and what was running goes on. 2 Ctrl-/ opens a second one.
+-- The terminal opens in the folder of the file, one for each folder. The same key closes it, and
+-- what was running goes on. 2 Ctrl-/ opens a second one.
 local function terminal()
-  local inside = vim.b.snacks_terminal
-  Snacks.terminal.toggle(nil, { count = inside and inside.id, win = { wo = { winbar = ui(' Terminal   Ctrl-/ closes · Esc Esc goes to Normal mode') } } })
+  local open = vim.tbl_filter(function(term) return term:valid() end, Snacks.terminal.list())
+  if #open > 0 and (vim.v.count == 0 or vim.b.snacks_terminal) then
+    for _, term in ipairs(open) do term:hide() end
+  else
+    local file = vim.bo.buftype == '' and vim.api.nvim_buf_get_name(0) or ''
+    local folder = file ~= '' and vim.fs.dirname(file) or vim.fn.getcwd()
+    if vim.fn.isdirectory(folder) == 0 then folder = vim.fn.getcwd() end
+    local title = ' ' .. vim.fs.basename(folder):gsub('%%', '%%%%') .. ui('   Ctrl-/ closes · Esc Esc goes to Normal mode')
+    Snacks.terminal.toggle(nil, { cwd = folder, win = {
+      wo = { winbar = title },
+      keys = { term_normal = { '<Esc><Esc>', '<C-\\><C-n>', mode = 't', desc = ui('Normal mode') } },
+    } })
+  end
   vim.cmd.checktime() -- a command there may have changed the open files
 end
 map('<C-/>', terminal, ui('Terminal'), { 'n', 't' })

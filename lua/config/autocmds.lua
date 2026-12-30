@@ -26,6 +26,11 @@ on('TextYankPost', {
   callback = function() vim.hl.hl_op() end,
 })
 
+-- Esc Esc leaves the terminal, so a single Esc waits for the second one before going to the program: a short wait.
+local wait = vim.o.timeoutlen
+on('TermEnter', { desc = 'Short wait for Esc Esc', callback = function() wait, vim.o.timeoutlen = vim.o.timeoutlen, 200 end })
+on('TermLeave', { desc = 'The usual wait again', callback = function() vim.o.timeoutlen = wait end })
+
 on('BufReadPost', {
   desc = 'Go back to the last position in the file',
   callback = function(ev)
