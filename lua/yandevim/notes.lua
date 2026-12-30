@@ -4,7 +4,6 @@ local ui = require('yandevim.lang').ui
 local settings = require('yandevim.settings')
 local api, fn = vim.api, vim.fn
 local M = {}
-local ns = api.nvim_create_namespace('yandevim.notes')
 M.IMAGES = { png = true, jpg = true, jpeg = true, gif = true, webp = true, bmp = true, heic = true, avif = true, tiff = true, svg = true }
 local ATTACHMENTS = { 'Imagens', 'Images', 'Anexos', 'Attachments', 'assets' }
 
@@ -236,65 +235,17 @@ function M.image(note, src)
   return vim.system(command):wait().code == 0 and out or path
 end
 
--- ── Looks ───────────────────────────────────────────────────────────────────
+-- ── In the editor ───────────────────────────────────────────────────────────
 
-local BULLETS = { '•', '◦', '▪' }
-
---- Hides the marks, except on the line of the cursor: links, tasks, bullets and headings.
-function M.draw(buf)
-  if not api.nvim_buf_is_valid(buf) then return end
-  api.nvim_buf_clear_namespace(buf, ns, 0, -1)
-  local from, root = vim.fs.normalize(api.nvim_buf_get_name(buf)), nil
-  root = M.root(from)
-  local list = root and M.files(root) or {}
-  local fence, properties = false, false
-  local function hide(row, a, b, with, hl) api.nvim_buf_set_extmark(buf, ns, row, a, { end_col = b, conceal = with or '', hl_group = hl, priority = 200 }) end
-  for i, line in ipairs(api.nvim_buf_get_lines(buf, 0, -1, false)) do
-    local row = i - 1
-    if line == '---' and (i == 1 or properties) then
-      properties = i == 1
-    elseif line:match('^%s*```') then
-      fence = not fence
-    elseif fence then
-      api.nvim_buf_set_extmark(buf, ns, row, 0, { line_hl_group = 'YandeNoteCode' })
-    elseif not properties then
-      local marks = line:match('^(#+) ')
-      if marks and #marks <= 6 then
-        hide(row, 0, #marks + 1)
-        if #marks == 1 then api.nvim_buf_set_extmark(buf, ns, row, 0, { line_hl_group = 'YandeNoteTitle' }) end
-      end
-      local indent, state = line:match('^(%s*)[-*+] %[(.)%] ')
-      if indent then
-        hide(row, #indent, #indent + 2)
-        hide(row, #indent + 2, #indent + 5, state == ' ' and '󰄱' or '󰄲', state == ' ' and 'YandeKey' or 'YandeOk')
-        if state ~= ' ' then api.nvim_buf_set_extmark(buf, ns, row, #indent + 6, { end_col = #line, hl_group = 'YandeNoteDone', priority = 210 }) end
-      else
-        indent = line:match('^(%s*)[-*+] ')
-        if indent then
-          local level = math.floor(fn.strdisplaywidth(indent) / math.max(1, vim.bo[buf].tabstop))
-          hide(row, #indent, #indent + 1, BULLETS[level % #BULLETS + 1], 'YandeKey')
-        end
-      end
-      for a, bang, target, b in line:gmatch('()(!?)%[%[([^%[%]]+)%]%]()') do
-        local picture, shown = bang == '!', target:find('|', 1, true)
-        local start, finish = a - 1 + #bang + 2, b - 3
-        if picture then
-          hide(row, a - 1, start)
-          hide(row, shown and start + shown - 1 or finish, b - 1)
-        else
-          hide(row, a - 1, shown and start + shown or start)
-          hide(row, finish, b - 1)
-        end
-        local exists = not root or target:match('^#') or M.find(target, from, list)
-        api.nvim_buf_set_extmark(buf, ns, row, start, { end_col = finish, hl_group = exists and 'YandeLink' or 'YandeNoteMissing', priority = 190 })
-      end
-    end
+--- A function that tells whether the target of a link exists. The folder is read once for each drawing, on the first link.
+local function finder(buf)
+  local from, list, at = vim.fs.normalize(api.nvim_buf_get_name(buf)), nil, 0
+  return function(target)
+    local root = M.root(from)
+    if not root or target:match('^#') then return true end
+    if not list or vim.uv.now() - at > 50 then list, at = M.files(root), vim.uv.now() end
+    return M.find(target, from, list) ~= nil
   end
-end
-
-local function window_options()
-  local o = vim.wo[0][0]
-  o.wrap, o.linebreak, o.conceallevel, o.concealcursor = true, true, 2, ''
 end
 
 --- Prepares a Markdown file. Outside a notes folder it only gets the looks and the writing help.
@@ -306,17 +257,7 @@ function M.attach(buf)
   if M.root() then vim.bo[buf].expandtab = false end -- Obsidian indents lists with tabs
   if vim.b[buf].yandevim_notes then return end -- :edit only sets the options again
   vim.b[buf].yandevim_notes = true
-  local group = api.nvim_create_augroup('yandevim.notes.' .. buf, {})
-  local waiting = false
-  local function later()
-    if waiting then return end
-    waiting = true
-    vim.defer_fn(function() waiting = false M.draw(buf) end, 60)
-  end
-  api.nvim_create_autocmd({ 'TextChanged', 'TextChangedI', 'BufEnter', 'BufWritePost' }, { group = group, buffer = buf, callback = later })
-  api.nvim_create_autocmd('BufWinEnter', { group = group, buffer = buf, callback = window_options })
-  window_options()
-  M.draw(buf)
+  require('yandevim.markdown').attach(buf, finder(buf))
 
   local function map(keys, action, desc, opts) vim.keymap.set('n', keys, action, vim.tbl_extend('force', { buffer = buf, desc = desc }, opts or {})) end
   map('<CR>', function() if not M.follow() then api.nvim_feedkeys('j', 'n', false) end end, ui('Open the link'))
@@ -325,18 +266,9 @@ function M.attach(buf)
   for _, key in ipairs { 'j', 'k' } do map(key, function() return vim.v.count == 0 and 'g' .. key or key end, nil, { expr = true }) end
 end
 
-function M.colors()
-  local set = function(name, o) api.nvim_set_hl(0, name, o) end
-  set('YandeNoteMissing', { link = 'YandeDim' })
-  local dim, block = api.nvim_get_hl(0, { name = 'YandeDim', link = false }), api.nvim_get_hl(0, { name = 'YandeBlock', link = false })
-  set('YandeNoteTitle', { bg = block.bg, ctermbg = block.ctermbg, bold = true })
-  set('YandeNoteCode', { bg = block.bg, ctermbg = block.ctermbg })
-  set('YandeNoteDone', { fg = dim.fg, ctermfg = dim.ctermfg, strikethrough = true })
-end
-
 function M.setup()
   local group = api.nvim_create_augroup('yandevim.notes', {})
-  api.nvim_create_autocmd('FileType', { group = group, pattern = 'markdown', callback = function(ev) M.colors() M.attach(ev.buf) end })
+  api.nvim_create_autocmd('FileType', { group = group, pattern = 'markdown', callback = function(ev) M.attach(ev.buf) end })
 end
 
 return M
