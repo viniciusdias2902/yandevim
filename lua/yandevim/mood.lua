@@ -1,4 +1,4 @@
---- How much Yande likes you. It depends on the days and minutes of use and on the other editors installed.
+--- How much Yandevim likes you. It depends on the days and minutes of use and on the other editors installed.
 --- It lives in a file on this machine: minutes per day, with no file or project names.
 local M = { path = vim.fs.joinpath(vim.fn.stdpath('data'), 'mood.json') }
 M.legacy = vim.fs.joinpath(vim.fn.stdpath('data'), 'yande.json') -- where older versions kept it. Only read.

@@ -1,5 +1,5 @@
 -- Generates the terminal themes in terminals/, with the colors from lua/yandevim/theme.lua.
--- Each Yande has one. The redhead's is the one with no suffix, because it came first.
+-- Each Yandevim has one. The redhead's is the one with no suffix, because it came first.
 -- Usage: nvim --clean -l tools/terminals.lua  (the Apple Terminal one only comes out on macOS)
 local root = vim.fs.dirname(vim.fs.dirname(vim.fs.abspath(debug.getinfo(1, 'S').source:sub(2))))
 vim.opt.rtp:prepend(root)

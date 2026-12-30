@@ -1,4 +1,4 @@
---- The two languages: `editor` is for menus, keymaps and notices. `speech` is for Yande and everything done with her: talk, course and practice.
+--- The two languages: `editor` is for menus, keymaps and notices. `speech` is for Yandevim and everything done with her: talk, course and practice.
 --- The code is written in English and lang/pt.lua has the translations.
 local settings = require('yandevim.settings')
 local M = { NAMES = { en = 'English', pt = 'Português' }, ORDER = { 'en', 'pt' } }
