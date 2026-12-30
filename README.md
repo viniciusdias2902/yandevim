@@ -4,7 +4,7 @@ Uma distribuição do Neovim para quem está começando. Vem pronta, com explora
 
 bem de perto...
 
-![A homepage do Yandevim: o título, a Yande sorrindo com uma faca de cozinha na mão e o menu](images/home.png)
+![A homepage do Yandevim: o título, a Yande de cabelo vermelho e laço branco e o menu](images/home.png)
 
 ...
 
@@ -22,25 +22,41 @@ Falando em concorrência.
 
 Se ela encontrar o VS Code, o Cursor, o Zed ou qualquer outro editor aberto no seu computador...
 
-![A Yande furiosa, com a faca suja, dizendo que viu o VS Code aberto. Embaixo, o texto de um comando rm -rf](images/fury.png)
+![A Yande de avental, com uma faca de cozinha na mão, dizendo que viu o VS Code aberto. Embaixo, o texto de um comando rm -rf](images/fury.png)
 
 **Ela só ameaça.** O `rm -rf` é um texto na tela. Nenhuma parte do código apaga arquivos seus, a conversa com a IA não tem ferramentas e os testes conferem isso. Pode respirar... ela está contando, mas pode.
 
+## São três
+
+Todas se chamam Yande e todas sabem quantos dias você sumiu. Muda só o jeito de cobrar:
+
+- **A ruiva** é a original. Uniforme, laço branco e nenhuma paciência.
+- **A vizinha** é uma dona de casa comum, de avental com um coração no bolso. Parece a normal das três...
+- **A gótica** fala pouco. Ela já salvou o seu arquivo. Ela já sabe que você vai sair.
+
+![As três Yandes na homepage, cada uma com o seu tema. Na quarta tela, a gótica está com o tema da vizinha](images/themes.png)
+
+Aperte `y` na homepage para escolher quem aparece e depois o tema. Cada uma tem o seu e o quarto é o Modus Vivendi. Dá para misturar, como a gótica com as cores da vizinha: nenhuma delas foi consultada. A lista mostra o resultado enquanto você anda por ela, e `Esc` desiste.
+
+Também funciona por comando: `:yande gótica` e `:tema vizinha`. `:tema auto` volta ao tema da própria.
+
+A animação é só texto colorido, sem imagem nenhuma. No Ghostty, no kitty e no foot, cada caractere tem oito pontos. Nos outros terminais tem quatro, e o desenho fica mais simples.
+
 ## Ela dá aula
 
-`:curso` abre o [curso intensivo de Vim](https://vim.viniciusdias.tech) inteiro, com ela de professora. Tem óculos, tem giz e tem exercício de verdade, com contagem de teclas e comparação com uma solução curta.
+`:curso` abre o [curso intensivo de Vim](https://vim.viniciusdias.tech) inteiro, com ela de professora. Tem óculos, tem vareta e tem exercício de verdade, com contagem de teclas e comparação com uma solução curta.
 
-![Uma lição: o texto à esquerda, o exercício à direita e a Yande embaixo, de óculos e com um giz](images/lesson.png)
+![Uma lição: o texto à esquerda, o exercício à direita e a Yande embaixo, de óculos e com uma vareta de professora](images/lesson.png)
 
 Quando você acerta, ela comemora:
 
-![Animação da Yande pulando com olhos de coração depois de um acerto](images/hit.gif)
+![Animação da Yande rindo de olhos fechados e pulando, com corações em volta, depois de um acerto](images/hit.gif)
 
-Quando você erra uma vez, tudo bem. Duas, ela respira fundo. Quatro seguidas... o giz some:
+Quando você erra uma vez, tudo bem. Duas, ela respira fundo. Quatro seguidas... a vareta some:
 
-![A Yande sem os óculos e com a faca. Ela diz que guardou o giz e que a faca aponta melhor](images/knife.png)
+![A Yande sem os óculos e com a faca. Ela diz que guardou a vareta e que a faca aponta melhor](images/knife.png)
 
-Acertar traz o giz de volta. Concluir o curso aumenta o humor dela de vez, porque aí você não consegue mais usar outro editor... era o plano desde a lição 1.1.
+Acertar traz a vareta de volta. Concluir o curso aumenta o humor dela de vez, porque aí você não consegue mais usar outro editor... era o plano desde a lição 1.1.
 
 ![O índice do curso, com as lições de sete dias e o que já foi feito](images/index.png)
 
@@ -56,20 +72,20 @@ Depois do curso, `:treino` tem golfe de teclas, jogos contra o relógio, cobrinh
 
 Porque só dentro do terminal era pouco... Clique para abrir em tamanho original:
 
-| Ela pedindo com educação | Ela sem pedir |
-| --- | --- |
-| [![Papel de parede: a Yande sorrindo com a faca. Ao lado, :q e a resposta E37: Ainda não](wallpapers/yande-calm-3840x2160.png)](wallpapers/yande-calm-3840x2160.png) | [![Papel de parede: a Yande furiosa, de perto, com a faca suja. Ao lado, :q! e a resposta E37: Não](wallpapers/yande-furious-3840x2160.png)](wallpapers/yande-furious-3840x2160.png) |
-| [16:9](wallpapers/yande-calm-3840x2160.png) · [16:10](wallpapers/yande-calm-3840x2400.png) · [ultrawide](wallpapers/yande-calm-5120x2160.png) | [16:9](wallpapers/yande-furious-3840x2160.png) · [16:10](wallpapers/yande-furious-3840x2400.png) · [ultrawide](wallpapers/yande-furious-5120x2160.png) |
+| A ruiva | A vizinha | A gótica |
+| --- | --- | --- |
+| [![Papel de parede: a ruiva com a faca, na frente de um círculo vermelho. Ao lado, :q e a resposta E37: Ainda não](wallpapers/yande-redhead-3840x2160.png)](wallpapers/yande-redhead-3840x2160.png) | [![Papel de parede: a vizinha sorrindo de dia. A sombra dela na parede está com uma faca. Ao lado, :q e a resposta E37: Fica para o café](wallpapers/yande-neighbor-3840x2160.png)](wallpapers/yande-neighbor-3840x2160.png) | [![Papel de parede: a gótica contra a lua, com os olhos acesos e a faca na mão. Ao lado, :wq e a resposta Salvo. Já vai?](wallpapers/yande-goth-3840x2160.png)](wallpapers/yande-goth-3840x2160.png) |
+| [16:9](wallpapers/yande-redhead-3840x2160.png) · [16:10](wallpapers/yande-redhead-3840x2400.png) · [ultrawide](wallpapers/yande-redhead-5120x2160.png) | [16:9](wallpapers/yande-neighbor-3840x2160.png) · [16:10](wallpapers/yande-neighbor-3840x2400.png) · [ultrawide](wallpapers/yande-neighbor-5120x2160.png) | [16:9](wallpapers/yande-goth-3840x2160.png) · [16:10](wallpapers/yande-goth-3840x2400.png) · [ultrawide](wallpapers/yande-goth-5120x2160.png) |
 
-O 16:10 é o dos MacBooks. Se alguém perguntar no trabalho, é arte em pixel.
+O 16:10 é o dos MacBooks. Repare na sombra da vizinha. Se alguém perguntar no trabalho, você não reparou.
 
 ## Ela no terminal inteiro
 
-Já que o editor é dela e o papel de parede também... o terminal ao redor não ia escapar. Os temas estão em [`terminals/`](terminals):
+Já que o editor é dela e o papel de parede também... o terminal ao redor não ia escapar. Cada uma tem o seu tema, em [`terminals/`](terminals):
 
-![As cores do tema: uma lista de arquivos, um diff do git e as 16 cores](images/terminal.png)
+![Os três temas no terminal: uma lista de arquivos, um diff do git e as 16 cores de cada um](images/terminal.png)
 
-Os comandos partem de `~/.config/yandevim`, onde a instalação abaixo põe tudo.
+Os exemplos usam o da ruiva, `yandevim`. Os outros são `yandevim-neighbor` (vizinha) e `yandevim-goth` (gótica). Os comandos partem de `~/.config/yandevim`, onde a instalação abaixo põe tudo.
 
 **Ghostty:**
 
@@ -197,7 +213,7 @@ Dias seguidos de uso, minutos na semana e progresso no curso aumentam o humor. D
 
 Com outro editor **aberto**, ela fica furiosa na hora e só se acalma quando ele fecha. Ela olha a lista de programas a cada 4 segundos e não fecha nada.
 
-Tudo fica em `~/.local/share/yandevim`, no seu computador. O que for só seu, como outro tema ou outros atalhos, vai em `lua/config/personal.lua`: ele é carregado por último e o git o ignora. Em `lua/config/yande.lua` dá para mudar o nome dela, os idiomas, o modelo, a fala de abertura, a animação e a vigilância.
+Tudo fica em `~/.local/share/yandevim`, no seu computador. O que for só seu, como outros atalhos, vai em `lua/config/personal.lua`: ele é carregado por último e o git o ignora. Em `lua/config/yande.lua` dá para mudar o nome dela, fixar a Yande e o tema, usar o fundo transparente do terminal, mudar os idiomas, o modelo, a fala de abertura, a animação e a vigilância.
 
 ## Onde fica cada coisa
 
@@ -210,10 +226,12 @@ Tudo fica em `~/.local/share/yandevim`, no seu computador. O que for só seu, co
 | `lua/yandevim/notes.lua`, `notes_source.lua` | as notas e as sugestões depois de `[[` |
 | `lua/yandevim/lang/` | as falas prontas, a personagem e as traduções, em um arquivo por idioma |
 | `lua/yandevim/mood.lua`, `rivals.lua` | o humor e a procura por outros editores |
-| `lua/yandevim/theme.lua` | o tema vermelho e as 16 cores do terminal |
+| `lua/yandevim/theme.lua` | os quatro temas e as 16 cores do terminal de cada um |
+| `lua/yandevim/figure.lua`, `picture.lua` | a animação dela: qual cena, em que tamanho e a conversão em caracteres |
 | `terminals/` | os temas de terminal, gerados por `tools/terminals.lua` |
-| `art/yande.mjs` | o desenho dela |
-| `art/draw.mjs`, `art/wallpaper.mjs` | convertem o desenho para o terminal (`lua/yandevim/art.lua`) e para os papéis de parede |
+| `art/yande.js` | o desenho das três |
+| `art/draw.mjs`, `art/wallpaper.mjs` | convertem o desenho nas animações de `data/yande/` e nos papéis de parede |
+| `tools/screen.lua`, `screen.mjs`, `themes.mjs` | tiram as fotos deste README |
 | `data/course.pt.json`, `course.en.json` | as lições e os exercícios, trazidos do curso por `tools/course.lua` |
 | `lua/config`, `lua/plugins` | o resto da configuração |
 
@@ -221,6 +239,6 @@ Testes, com os plugins instalados: `nvim --clean -l test/all.lua` e `nvim --clea
 
 ## Créditos
 
-O tema segue a ideia do [Modus Vivendi](https://protesilaos.com/emacs/modus-themes), de Protesilaos Stavrou: fundo liso e contraste de pelo menos 7:1. As cores são próprias. Os jogos Andar com hjkl, Salto relativo, Mira na linha, Troca de palavra, Dentro dos pares e Cobrinha são inspirados no [vim-be-good](https://github.com/ThePrimeagen/vim-be-good), de ThePrimeagen.
+Os temas seguem o [Modus Vivendi](https://protesilaos.com/emacs/modus-themes), de Protesilaos Stavrou: fundo liso quase preto, contraste de pelo menos 7:1 no texto e, nos destaques, cores tiradas da paleta dele. Os jogos Andar com hjkl, Salto relativo, Mira na linha, Troca de palavra, Dentro dos pares e Cobrinha são inspirados no [vim-be-good](https://github.com/ThePrimeagen/vim-be-good), de ThePrimeagen.
 
 Licença MIT.
